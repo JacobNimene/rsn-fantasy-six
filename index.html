@@ -409,7 +409,7 @@ var __spreadValues = (a, b) => {
   }, rLeague2 = function() {
     const st = standings2(), PP = playerPoints2();
     const phase = !S.meta || S.meta.status !== "draft" ? "Sign-ups are open. The draft starts when the commissioner kicks it off." : drafting() ? "The draft is live: pick ".concat(S.picks.length + 1, " of ").concat(totalPicks(), ".") : "The draft is complete. Points update as the matchday desk confirms results.";
-    $("v-league").innerHTML = '\n  <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Standings</h2><span class="mute small">'.concat(Object.keys(S.managers).length, " of ").concat(MAXM, ' teams</span></div>\n  <p class="mute" style="margin-top:0">').concat(phase, "</p>\n  ").concat(st.length ? '<div class="lead">'.concat(st.map((t, i) => '<details class="roster'.concat(t.id === S.me ? " me" : "", '"').concat(t.id === S.me ? " open" : "", '><summary><span class="rk">').concat(i + 1, '</span><span class="tn"><span class="tname">').concat(esc(t.team), '</span> <span class="mute small">').concat(who(t.id), '</span></span><span class="big">').concat(t.tot, "</span></summary>").concat(pitch2(t.id, { PP }), "</details>")).join(""), "</div>") : S.live ? '<div class="box">No teams have joined yet. Go to <a href="#team">My team</a> to join.</div>' : '<div class="box mute">Loading the league\u2026</div>');
+    $("v-league").innerHTML = '\n  <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Standings</h2><span class="row" style="gap:10px"><span class="mute small">'.concat(Object.keys(S.managers).length, " of ").concat(MAXM, ' teams</span><button class="sm" id="invite">Invite a friend</button></span></div>\n  <p class="mute" style="margin-top:0">').concat(phase, "</p>\n  ").concat(st.length ? '<div class="lead">'.concat(st.map((t, i) => '<details class="roster'.concat(t.id === S.me ? " me" : "", '"').concat(t.id === S.me ? " open" : "", '><summary><span class="rk">').concat(i + 1, '</span><span class="tn"><span class="tname">').concat(esc(t.team), '</span> <span class="mute small">').concat(who(t.id), '</span></span><span class="big">').concat(t.tot, "</span></summary>").concat(pitch2(t.id, { PP }), "</details>")).join(""), "</div>") : S.live ? '<div class="box">No teams have joined yet. Go to <a href="#team">My team</a> to join.</div>' : '<div class="box mute">Loading the league\u2026</div>');
   }, rDraft2 = function() {
     var _a, _b, _c, _d, _e;
     const o = order(), N = o.length, tk = taken(), PP = playerPoints2();
@@ -605,6 +605,18 @@ var __spreadValues = (a, b) => {
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
     $("clockLabel").textContent = "Teams lock at first kickoff, 9:25 a.m.";
     $("clockVal").textContent = d > 0 ? "".concat(d, "d ").concat(h, "h ").concat(m, "m") : "".concat(h, "h ").concat(m, "m");
+  }, invite2 = function() {
+    const url = (location.origin + location.pathname).indexOf(SITE_ALT) === 0 ? SITE_ALT : SITE_MAIN, other = url === SITE_MAIN ? SITE_ALT : SITE_MAIN;
+    const text = "Join RSN Fantasy Six, the fantasy draft for the EOPL Winter Classic on Dec 27. Make your team here: " + url + "\nIf that link won't open, try this one: " + other;
+    const copied = () => say2("Invite copied. Paste it into a text or group chat.");
+    const fallback = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, () => prompt("Copy this invite:", text));
+      else prompt("Copy this invite:", text);
+    };
+    if (navigator.share) navigator.share({ title: "RSN Fantasy Six", text }).catch((e) => {
+      if (!e || e.name !== "AbortError") fallback();
+    });
+    else fallback();
   }, say2 = function(t) {
     const s = $("status");
     s.hidden = !t;
@@ -649,7 +661,7 @@ var __spreadValues = (a, b) => {
     debounced[k] = setTimeout(() => fn().then(queue).catch(() => {
     }), 120);
   };
-  var matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, cur = cur2, renderNav = renderNav2, sheet = sheet2, render = render2, rLeague = rLeague2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, refresh = refresh2, reloadSoon = reloadSoon2;
+  var matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, cur = cur2, renderNav = renderNav2, sheet = sheet2, render = render2, rLeague = rLeague2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, invite = invite2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, refresh = refresh2, reloadSoon = reloadSoon2;
   const TEAMS = {
     LM: { name: "La Masia", c: "#7a1f2b" },
     VC: { name: "Viva Cancun", c: "#2e9e4a" },
@@ -922,6 +934,10 @@ var __spreadValues = (a, b) => {
   const prTaken = () => new Set(PR.picks.map((p) => p.id));
   let FORM = null;
   const tick = setInterval(rClock2, 3e4);
+  const SITE_MAIN = "https://rsn-fantasy-six.vercel.app/", SITE_ALT = "https://jacobnimene.github.io/rsn-fantasy-six/";
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("#invite")) invite2();
+  });
   async function call(fn, args, okMsg) {
     if (!sb) return false;
     if (!S.me) {
