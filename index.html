@@ -100,9 +100,9 @@ header{background:var(--blk);color:#fff}
 .brand{display:flex;gap:16px;align-items:center}
 header{border-bottom:4px solid var(--red)}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 0 6px}
-.bar img{display:block;height:clamp(56px,10vw,104px);width:auto}
-.bar .r{justify-self:end}.bar .r img{height:clamp(32px,6vw,62px)}
-header h1{font-family:Montserrat,"Barlow Condensed",sans-serif;font-weight:900;font-size:clamp(30px,6.5vw,64px);letter-spacing:.01em;text-align:center;white-space:nowrap}
+.bar img{display:block;height:10vw;height:clamp(56px,10vw,104px);width:auto}
+.bar .r{justify-self:end}.bar .r img{height:6vw;height:clamp(32px,6vw,62px)}
+header h1{font-family:Montserrat,"Barlow Condensed",sans-serif;font-weight:900;font-size:6.5vw;font-size:clamp(30px,6.5vw,64px);letter-spacing:.01em;text-align:center;white-space:nowrap}
 .sub{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:4px 0 14px}
 header p{margin:0;color:#c9c9cf}
 
@@ -111,7 +111,7 @@ header p{margin:0;color:#c9c9cf}
 .pitch svg.ln{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .pitch svg.ln *{fill:none;stroke:#f4f4f4;stroke-width:2.2;vector-effect:non-scaling-stroke;opacity:.85}
 .pitch svg.ln .net{fill:#ffffff22}
-.slot{position:absolute;width:clamp(74px,16%,150px);transform:translate(-50%,-34%);text-align:center;background:none;border:0;padding:0;min-height:0;color:#fff;font-weight:600;cursor:default}
+.slot{position:absolute;width:16%;width:clamp(74px,16%,150px);transform:translate(-50%,-34%);text-align:center;background:none;border:0;padding:0;min-height:0;color:#fff;font-weight:600;cursor:default}
 button.slot{cursor:pointer}
 .slot svg{width:54%;display:block;margin:0 auto;filter:drop-shadow(0 6px 6px #0008)}
 .slot .nm{display:inline-block;max-width:100%;background:#0b0b0bd9;border-radius:5px;padding:2px 7px;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
@@ -127,7 +127,7 @@ button.slot{cursor:pointer}
 @media(max-width:600px){.pitch{aspect-ratio:4/5}}
 @supports not (aspect-ratio:1/1){@media(max-width:600px){.pitch{padding-top:125%}}}
 @media(max-width:600px){.slot{width:108px}.slot .nm{font-size:12px;padding:2px 5px}}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:4px 16px}
+.kgrid{display:grid;grid-template-columns:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:4px 16px}
 .kgrid label{display:flex;gap:8px;align-items:center;min-height:36px}
 .kgrid input{width:20px;height:20px;min-height:0}
 .clock{background:var(--red);border-radius:10px;padding:10px 16px;text-align:right}
@@ -140,7 +140,7 @@ nav a[aria-current]{color:#fff;border-bottom-color:var(--red)}
 .snd{display:flex;gap:6px;padding:6px 0}.snd button{color:#ddd;border-color:#555;min-height:34px;border-width:1px}.snd button[aria-pressed=true]{border-color:var(--red);color:#fff}
 main{padding:28px 0 60px}
 .note{background:var(--card);border-left:4px solid var(--red);padding:12px 16px;border-radius:6px;margin-bottom:20px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.grid2{display:grid;grid-template-columns:1fr;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
 .box{background:var(--card);border-radius:12px;padding:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
@@ -179,27 +179,27 @@ details.roster summary::-webkit-details-marker{display:none}
 .rows .tm2{display:none}
 @media(max-width:700px){
   .bar{padding:10px 0 4px;gap:8px}.bar img{height:40px}.bar .r img{height:24px}
-  header h1{font-size:clamp(24px,7.5vw,34px)}
+  header h1{font-size:7.5vw;font-size:clamp(24px,7.5vw,34px)}
   .sub{flex-wrap:nowrap;padding:2px 0 10px;gap:10px}
   header p{font-size:12px;line-height:1.3;color:#b9b9bf}
   .clock{flex:none;padding:5px 10px;border-radius:8px}.clock small{font-size:11px}.clock strong{font-size:18px}
   .navrow{display:none}
-  main{padding:18px 0 calc(88px + env(safe-area-inset-bottom))}
+  main{padding:18px 0 calc(88px + 0px);padding:18px 0 calc(88px + env(safe-area-inset-bottom))}
   h2{font-size:26px}
-  #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--blk);border-top:3px solid var(--red);padding-bottom:env(safe-area-inset-bottom)}
+  #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--blk);border-top:3px solid var(--red);padding-bottom:0px;padding-bottom:env(safe-area-inset-bottom)}
   #tabbar a,#tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 0 4px;border:0;border-radius:0;background:none;color:#a9a9b0;font:700 11px/1.1 Barlow,sans-serif;text-decoration:none;position:relative}
   #tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #tabbar [aria-current],#tabbar [aria-expanded=true]{color:#fff}
   #tabbar [aria-current]::before{content:"";position:absolute;top:-3px;left:22%;right:22%;height:3px;background:#fff}
   #tabbar .bdg{position:absolute;top:7px;left:calc(50% + 6px);min-width:10px;height:10px;border-radius:5px;background:var(--red);box-shadow:0 0 0 2px var(--blk)}
   #moreBg:not([hidden]){display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:31;background:#0008}
-  #moreSheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--bg);border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0006}
+  #moreSheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--bg);border-radius:16px 16px 0 0;padding:8px 16px calc(16px + 0px);padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0006}
   #moreSheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
   #moreSheet a{display:flex;align-items:center;min-height:52px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
   #moreSheet a[aria-current]{color:var(--red-ink)}
   #moreSheet .snd{padding:14px 0 4px}#moreSheet .snd button{color:var(--ink);border-color:var(--line)}
   /* draft: timer stays on screen while you scroll the player list */
-  .clockon{position:sticky;top:0;z-index:20;padding:10px 14px;margin-inline:-6px}
+  .clockon{position:-webkit-sticky;position:sticky;top:0;z-index:20;padding:10px 14px;margin-inline:-6px}
   .clockon strong{font-size:24px}
   /* compact player rows */
   table.rows thead{display:none}
@@ -211,11 +211,13 @@ details.roster summary::-webkit-details-marker{display:none}
   table.rows td:last-child{display:block;grid-area:a}
   table.rows td[colspan]{grid-column:1/-1}
   table.rows .tm2{display:inline}
-  .filters{position:sticky;top:var(--clockH,0px);z-index:19;background:var(--bg);padding:8px 0;margin:0}
+  .filters{position:-webkit-sticky;position:sticky;top:var(--clockH,0px);z-index:19;background:var(--bg);padding:8px 0;margin:0}
   .filters input,.filters select{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:no-preference){.clockon.mine{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #d4202a44}}}
-</style>
+
+.nogap .top>*,.nogap .brand>*,.nogap .sub>*,.nogap .kgrid label>*,.nogap nav>*,.nogap .navrow>*,.nogap .snd>*,.nogap .row>*,.nogap .lead summary>*,.nogap .clockon>*,.nogap .filters>*{margin-right:8px;margin-bottom:4px}</style>
+<script>/* flex gap check: older browsers get margins instead */(function(){try{var d=document.createElement("div");d.style.display="flex";d.style.flexDirection="column";d.style.rowGap="1px";d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));document.documentElement.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);if(!ok)document.documentElement.className+=" nogap"}catch(e){}})()</script>
 <script>
 new MutationObserver(() => {
   var _a;
@@ -257,7 +259,7 @@ new MutationObserver(() => {
 <div id="moreBg" hidden></div>
 <div id="moreSheet" role="dialog" aria-label="More" hidden><div class="grab"></div><div id="moreLinks"></div></div>
 
-<script>/* polyfills for older Safari */(function(w){if(typeof globalThis==="undefined")w.globalThis=w;if(!Promise.prototype.finally)Promise.prototype.finally=function(f){var P=this.constructor||Promise;return this.then(function(v){return P.resolve(f()).then(function(){return v})},function(e){return P.resolve(f()).then(function(){throw e})})};if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it,function(e){o[e[0]]=e[1]});return o}})(window)</script>
+<script>/* polyfills for older Safari */(function(w){if(typeof globalThis==="undefined")w.globalThis=w;if(!Promise.prototype.finally)Promise.prototype.finally=function(f){var P=this.constructor||Promise;return this.then(function(v){return P.resolve(f()).then(function(){return v})},function(e){return P.resolve(f()).then(function(){throw e})})};if(!w.AbortController){var S=function(){this.aborted=false;this.reason=undefined;this.onabort=null;this._l=[]};S.prototype.addEventListener=function(t,f){if(t==="abort")this._l.push(f)};S.prototype.removeEventListener=function(t,f){this._l=this._l.filter(function(x){return x!==f})};S.prototype.throwIfAborted=function(){if(this.aborted)throw this.reason};w.AbortSignal=S;w.AbortController=function(){this.signal=new S()};w.AbortController.prototype.abort=function(r){var g=this.signal;if(g.aborted)return;g.aborted=true;g.reason=r;var e={type:"abort",target:g};if(g.onabort)g.onabort(e);g._l.slice().forEach(function(f){f(e)})}}if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it,function(e){o[e[0]]=e[1]});return o}})(window)</script>
 <script src="vendor/supabase-2.120.1.safari11.js" integrity="sha384-tNstBLJLiLl3AeZYF0k/vxNAriGPk2Bzz5Pqa5Lo7/zDSakdJQn6n+9p1LOdD5cj"></script>
 <script src="config.js"></script>
 <script>
@@ -1022,10 +1024,17 @@ var __spreadValues = (a, b) => {
     }
     if (b.dataset.prpick) {
       const id = b.dataset.prpick;
-      if (PR.on && prMgr(PR.picks.length) === PR.me && !prBlock2(PR.me, id) && !prTaken().has(id)) {
+      if (PR.on && PR.picks.length < PR.N * ROUNDS && prMgr(PR.picks.length) === PR.me && !prBlock2(PR.me, id) && !prTaken().has(id)) {
         PR.picks.push({ t: PR.me, id });
-        render2();
-        PR.t = setTimeout(prStep2, 500);
+        clearTimeout(PR.t);
+        if (PR.picks.length >= PR.N * ROUNDS) {
+          PR.on = false;
+          PR.done = true;
+          render2();
+        } else {
+          render2();
+          PR.t = setTimeout(prStep2, 500);
+        }
       }
       return;
     }
