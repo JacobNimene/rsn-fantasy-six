@@ -679,7 +679,12 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 {
-  let clubMark2 = function(t, cls = "clubShield") {
+  let addPlayers2 = function(rows) {
+    for (const p of rows || []) if (p && !PLAYERS[p.id] && TEAMS[p.team]) {
+      PLAYERS[p.id] = { id: p.id, name: p.name, team: p.team };
+      PIDS.push(p.id);
+    }
+  }, clubMark2 = function(t, cls = "clubShield") {
     return CRESTS[t] ? '<svg xmlns="http://www.w3.org/2000/svg" class="'.concat(cls, '" viewBox="0 0 100 100" aria-hidden="true">').concat(CRESTS[t], "</svg>") : "";
   }, matchTeams2 = function(m, st) {
     return m.po ? [st == null ? void 0 : st.h, st == null ? void 0 : st.a] : [m.h, m.a];
@@ -1566,7 +1571,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return '<option value="'.concat(m.id, '"').concat(m.id === sel ? " selected" : "", ">").concat(m.label, " \xB7 ").concat(m.time).concat(((_a2 = S.stats[m.id]) == null ? void 0 : _a2.done) ? " \u2713" : "", "</option>");
     }).join("");
     if (FORM !== sel || ((_b = S.stats[sel]) == null ? void 0 : _b.live)) drawResultForm2(sel);
-    $("aTop").innerHTML = '\n  <div class="grid2" style="margin-bottom:28px">\n   <div class="box"><h3>Draft</h3><label class="row small" style="margin:8px 0">Pick timer <select id="aSecs"'.concat(S.meta ? "" : " disabled", ">").concat([[0, "Off"], [30, "30 sec"], [60, "1 min"], [90, "1 min 30"], [120, "2 min"], [300, "5 min"]].map(([v2, t]) => '<option value="'.concat(v2, '"').concat(v2 === pickSecs() ? " selected" : "", ">").concat(t, "</option>")).join(""), '</select></label><p class="mute small">').concat(stt === "draft" ? drafting() ? "Live \xB7 pick ".concat(S.picks.length + 1, " of ").concat(totalPicks()) : "Complete" : "Sign-ups open \xB7 ".concat(ms.length, " teams"), '</p>\n    <div class="row">').concat(stt !== "draft" ? '<button class="go" id="aStart"'.concat(ms.length < 2 ? " disabled" : "", ">Start draft (random order)</button>") : '<button id="aUndo"'.concat(S.picks.length ? "" : " disabled", '>Undo last pick</button><button id="aReset">Reset draft</button>'), '</div>\n    <p class="small mute" id="aMsg"></p></div>\n   <div class="box"><h3>Lineup lock</h3><p class="mute small">Now: ').concat(locked() ? "locked" : "open", " ").concat(((_c = S.meta) == null ? void 0 : _c.lock) ? "(set by you)" : "(automatic at 9:25 a.m.)", '</p>\n    <div class="row"><button class="sm" data-lock="locked">Lock now</button><button class="sm" data-lock="open">Keep open</button><button class="sm" data-lock="">Automatic</button></div></div>\n   <div class="box"><h3>Livestream</h3><p class="mute small">Paste the YouTube, Twitch or Facebook live link. It shows on the Watch tab for everyone.</p>\n    <div class="row"><input id="aStream" type="url" inputmode="url" placeholder="https://youtube.com/live/..." value="').concat(esc(((_d = S.meta) == null ? void 0 : _d.stream) || ""), '" style="flex:1 1 220px" aria-label="Stream link"><button class="sm" id="aStreamSave">Save link</button>').concat(((_e = S.meta) == null ? void 0 : _e.stream) ? '<button class="sm" id="aStreamClear">Remove</button>' : "", '</div></div>\n  </div>\n  <h3 style="margin-bottom:8px">Teams</h3>\n  ').concat(ms.length ? '<table style="margin-bottom:28px"><tbody>'.concat(ms.map((id) => "<tr><td><b>".concat(tname(id), '</b> <span class="mute small">').concat(who(id), '</span></td><td class="n">').concat(stt !== "draft" ? '<button class="sm" data-kick="'.concat(id, '">Remove</button>') : "", "</td></tr>")).join(""), "</tbody></table>") : '<p class="mute">No teams yet.</p>', '\n  <h3 style="margin-bottom:4px">Goalkeepers</h3>\n  <p class="small mute">Tick every player who can be drafted as a keeper. You need at least one per fantasy team: ').concat((((_f = S.meta) == null ? void 0 : _f.keepers) || []).length, " ticked, ").concat(ms.length, " teams.").concat(stt === "draft" ? " Locked while the draft is on." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label><input type="checkbox" data-gk="'.concat(id, '"').concat(isGK(id) ? " checked" : "").concat(stt === "draft" ? " disabled" : "", ">").concat(pname(id), "</label>")).join(""), "</div></div>")).join(""), '\n  <h3 style="margin:28px 0 4px">Player tiers (public league)</h3>\n  <p class="small mute">Budget ').concat(money(budget()), " \xB7 ").concat(TIERS.map((t) => t + " " + money(tierPrice(t))).join(" \xB7 "), ". Unset players are B. ").concat(TIERS.map((t) => t + ": " + PIDS.filter((id) => tierOf(id) === t).length).join(" \xB7 "), ".").concat(locked() ? " Locked: lineups are locked." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label class="row small" style="justify-content:space-between;gap:8px"><span>'.concat(pname(id)).concat(isGK(id) ? " \xB7 GK" : "", '</span><select data-tier="').concat(id, '" aria-label="Tier for ').concat(esc(PLAYERS[id].name), '"').concat(locked() ? " disabled" : "", ">").concat(TIERS.map((x) => '<option value="'.concat(x, '"').concat(x === tierOf(id) ? " selected" : "", ">").concat(x, " \xB7 ").concat(money(tierPrice(x)), "</option>")).join(""), "</select></label>")).join(""), "</div></div>")).join(""), '\n  <div style="margin-bottom:28px"></div>');
+    $("aTop").innerHTML = '\n  <div class="grid2" style="margin-bottom:28px">\n   <div class="box"><h3>Draft</h3><label class="row small" style="margin:8px 0">Pick timer <select id="aSecs"'.concat(S.meta ? "" : " disabled", ">").concat([[0, "Off"], [30, "30 sec"], [60, "1 min"], [90, "1 min 30"], [120, "2 min"], [300, "5 min"]].map(([v2, t]) => '<option value="'.concat(v2, '"').concat(v2 === pickSecs() ? " selected" : "", ">").concat(t, "</option>")).join(""), '</select></label><p class="mute small">').concat(stt === "draft" ? drafting() ? "Live \xB7 pick ".concat(S.picks.length + 1, " of ").concat(totalPicks()) : "Complete" : "Sign-ups open \xB7 ".concat(ms.length, " teams"), '</p>\n    <div class="row">').concat(stt !== "draft" ? '<button class="go" id="aStart"'.concat(ms.length < 2 ? " disabled" : "", ">Start draft (random order)</button>") : '<button id="aUndo"'.concat(S.picks.length ? "" : " disabled", '>Undo last pick</button><button id="aReset">Reset draft</button>'), '</div>\n    <p class="small mute" id="aMsg"></p></div>\n   <div class="box"><h3>Lineup lock</h3><p class="mute small">Now: ').concat(locked() ? "locked" : "open", " ").concat(((_c = S.meta) == null ? void 0 : _c.lock) ? "(set by you)" : "(automatic at 9:25 a.m.)", '</p>\n    <div class="row"><button class="sm" data-lock="locked">Lock now</button><button class="sm" data-lock="open">Keep open</button><button class="sm" data-lock="">Automatic</button></div></div>\n   <div class="box"><h3>Livestream</h3><p class="mute small">Paste the YouTube, Twitch or Facebook live link. It shows on the Watch tab for everyone.</p>\n    <div class="row"><input id="aStream" type="url" inputmode="url" placeholder="https://youtube.com/live/..." value="').concat(esc(((_d = S.meta) == null ? void 0 : _d.stream) || ""), '" style="flex:1 1 220px" aria-label="Stream link"><button class="sm" id="aStreamSave">Save link</button>').concat(((_e = S.meta) == null ? void 0 : _e.stream) ? '<button class="sm" id="aStreamClear">Remove</button>' : "", '</div></div>\n  </div>\n  <h3 style="margin-bottom:8px">Teams</h3>\n  ').concat(ms.length ? '<table style="margin-bottom:28px"><tbody>'.concat(ms.map((id) => "<tr><td><b>".concat(tname(id), '</b> <span class="mute small">').concat(who(id), '</span></td><td class="n">').concat(stt !== "draft" ? '<button class="sm" data-kick="'.concat(id, '">Remove</button>') : "", "</td></tr>")).join(""), "</tbody></table>") : '<p class="mute">No teams yet.</p>', '\n  <h3 style="margin-bottom:4px">Add a player</h3>\n  <p class="small mute">For someone who joins a club late, even on game day. They start at tier B and show up everywhere right away, including the Live Match Centre. Squads that are locked don\'t change.</p>\n  <div class="row" style="margin-bottom:28px;flex-wrap:wrap;gap:8px"><input id="aNewName" maxlength="40" placeholder="Player name" aria-label="New player name" style="flex:1 1 180px"><select id="aNewClub" aria-label="Club"><option value="">Club</option>').concat(Object.keys(TEAMS).map((t) => '<option value="'.concat(t, '">').concat(TEAMS[t].name, "</option>")).join(""), "</select>").concat(stt === "signup" ? '<label class="small"><input type="checkbox" id="aNewGK"> Goalkeeper</label>' : "", '<button class="sm" id="aAddPlayer">Add player</button></div>\n  <h3 style="margin-bottom:4px">Goalkeepers</h3>\n  <p class="small mute">Tick every player who can be drafted as a keeper. You need at least one per fantasy team: ').concat((((_f = S.meta) == null ? void 0 : _f.keepers) || []).length, " ticked, ").concat(ms.length, " teams.").concat(stt === "draft" ? " Locked while the draft is on." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label><input type="checkbox" data-gk="'.concat(id, '"').concat(isGK(id) ? " checked" : "").concat(stt === "draft" ? " disabled" : "", ">").concat(pname(id), "</label>")).join(""), "</div></div>")).join(""), '\n  <h3 style="margin:28px 0 4px">Player tiers (public league)</h3>\n  <p class="small mute">Budget ').concat(money(budget()), " \xB7 ").concat(TIERS.map((t) => t + " " + money(tierPrice(t))).join(" \xB7 "), ". Unset players are B. ").concat(TIERS.map((t) => t + ": " + PIDS.filter((id) => tierOf(id) === t).length).join(" \xB7 "), ".").concat(locked() ? " Locked: lineups are locked." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label class="row small" style="justify-content:space-between;gap:8px"><span>'.concat(pname(id)).concat(isGK(id) ? " \xB7 GK" : "", '</span><select data-tier="').concat(id, '" aria-label="Tier for ').concat(esc(PLAYERS[id].name), '"').concat(locked() ? " disabled" : "", ">").concat(TIERS.map((x) => '<option value="'.concat(x, '"').concat(x === tierOf(id) ? " selected" : "", ">").concat(x, " \xB7 ").concat(money(tierPrice(x)), "</option>")).join(""), "</select></label>")).join(""), "</div></div>")).join(""), '\n  <div style="margin-bottom:28px"></div>');
   }, drawResultForm2 = function(mid, over) {
     FORM = mid;
     const m = MATCHES.find((x) => x.id === mid), st = __spreadValues(__spreadValues({}, S.stats[mid] || {}), over || {});
@@ -1578,8 +1583,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     let h = m.po ? st.h || pair[0] || "" : m.h, a = m.po ? st.a || pair[1] || "" : m.a;
     const tsel = (id, val, ph) => '<select id="'.concat(id, '" aria-label="').concat(esc(ph), '"><option value="">').concat(esc(ph), "</option>").concat(Object.keys(TEAMS).map((t) => '<option value="'.concat(t, '"').concat(t === val ? " selected" : "", ">").concat(TEAMS[t].name, "</option>")).join(""), "</select>");
     const ev = st.ev || {};
-    const rows = (t) => t ? ROSTER[t].map((_, i) => {
-      const id = t.toLowerCase() + String(i + 1).padStart(2, "0"), e = ev[id] || {};
+    const rows = (t) => t ? mcRoster(t).map((id) => {
+      const e = ev[id] || {};
       return "<tr><td>".concat(tdot(t)).concat(pname(id), "</td>").concat(["g", "a", "y", "r"].map((k) => '<td class="n"><input type="number" min="0" max="20" data-ev="'.concat(id, '" data-k="').concat(k, '" value="').concat(+e[k] || 0, '" aria-label="').concat(esc(PLAYERS[id].name), " ").concat(k, '"></td>')).join(""), "</tr>");
     }).join("") : "";
     $("aForm").innerHTML = '<div class="box">\n   <div class="row" style="margin-bottom:12px">\n    '.concat(m.po ? tsel("rh", h, m.ph) : "<b>".concat(TEAMS[h].name, "</b>"), '\n    <input type="number" id="rhs" min="0" value="').concat(+st.hs || 0, '" aria-label="Home score"> <span>\u2013</span> <input type="number" id="ras" min="0" value="').concat(+st.as || 0, '" aria-label="Away score">\n    ').concat(m.po ? tsel("ra", a, m.pa) : "<b>".concat(TEAMS[a].name, "</b>"), "\n   </div>\n   ").concat(m.po ? '<div class="row" style="margin-bottom:12px"><label for="rso">If tied, penalties won by</label><select id="rso"><option value="">No shootout</option><option value="h"'.concat(st.so === "h" ? " selected" : "", '>First team</option><option value="a"').concat(st.so === "a" ? " selected" : "", ">Second team</option></select></div>") : "", '\n   <div class="scroll"><table><thead><tr><th>Player</th><th class="n">Goals</th><th class="n">Assists</th><th class="n">Yellow</th><th class="n">Red</th></tr></thead><tbody>').concat(rows(h)).concat(rows(a), "</tbody></table></div>\n   ").concat(m.po && (!h || !a) ? '<p class="mute small">Choose both teams, then save to load their players.</p>' : "", '\n   <div class="row" style="margin-top:14px"><button class="go" id="rSave">Save as final</button><button id="rDraftSave">Save, not final</button>').concat(st.done || st.ev ? '<button id="rClear">Clear result</button>' : "", '<span class="small mute" id="rMsg"></span></div></div>');
@@ -1633,6 +1638,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification("You're on the clock", { body: "Your pick in RSN Fantasy Six", tag: "ff6-turn" });
     } catch (e) {
     }
+  }, loadPlayers2 = function() {
+    return playersLoading || (playersLoading = Promise.resolve(sb.from("players").select("id,name,team,sort").order("sort")).then((r) => {
+      if (!r.error) addPlayers2(r.data);
+    }, () => {
+    }).then(() => {
+      setTimeout(() => {
+        playersLoading = null;
+      }, 0);
+    }));
   }, refresh2 = function() {
     if (!sb) return Promise.resolve();
     if (loading) return loading;
@@ -1659,7 +1673,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       paintSync2();
     }), 120);
   };
-  var clubMark = clubMark2, matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, modeNotice = modeNotice2, entryList = entryList2, rPublic = rPublic2, signInCard = signInCard2, openBlock = openBlock2, playerPool = playerPool2, rSquad = rSquad2, saveNote = saveNote2, roomRoster = roomRoster2, roomChoices = roomChoices2, rRooms = rRooms2, roomClock = roomClock2, mcNow = mcNow2, mcStatus = mcStatus2, mcCompose = mcCompose2, mcFeed = mcFeed2, mcStaff = mcStaff2, rCentre = rCentre2, mcReset = mcReset2, mcUpdate = mcUpdate2, parseResult = parseResult2, dxScore = dxScore2, dxEvents = dxEvents2, dxReact = dxReact2, dxGroup = dxGroup2, dxWinner = dxWinner2, dxPair = dxPair2, dxBracket = dxBracket2, dxProfile = dxProfile2, dxVote = dxVote2, dxAwards = dxAwards2, dxHonours = dxHonours2, dxHighlights = dxHighlights2, dxMarkers = dxMarkers2, dxMarkerList = dxMarkerList2, dxSave = dxSave2, dxCSV = dxCSV2, dxStories = dxStories2, dxDraw = dxDraw2, dxTop = dxTop2, dxNext = dxNext2, dxPlayersTop = dxPlayersTop2, matchSide = matchSide2, matchPanel = matchPanel2, recentPlay = recentPlay2, dxToday = dxToday2, dxBug = dxBug2, dxGraphic = dxGraphic2, rOverlay = rOverlay2, rZone = rZone2, dxBroadcast = dxBroadcast2, rMatchday = rMatchday2, dxChange = dxChange2, cur = cur2, renderNav = renderNav2, sheet = sheet2, measureClock = measureClock2, render = render2, rLeague = rLeague2, turnHint = turnHint2, paintSync = paintSync2, queueAdvice = queueAdvice2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, passwordForm = passwordForm2, helperPanel = helperPanel2, helperOwner = helperOwner2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, invite = invite2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, refresh = refresh2, reloadSoon = reloadSoon2;
+  var addPlayers = addPlayers2, clubMark = clubMark2, matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, modeNotice = modeNotice2, entryList = entryList2, rPublic = rPublic2, signInCard = signInCard2, openBlock = openBlock2, playerPool = playerPool2, rSquad = rSquad2, saveNote = saveNote2, roomRoster = roomRoster2, roomChoices = roomChoices2, rRooms = rRooms2, roomClock = roomClock2, mcNow = mcNow2, mcStatus = mcStatus2, mcCompose = mcCompose2, mcFeed = mcFeed2, mcStaff = mcStaff2, rCentre = rCentre2, mcReset = mcReset2, mcUpdate = mcUpdate2, parseResult = parseResult2, dxScore = dxScore2, dxEvents = dxEvents2, dxReact = dxReact2, dxGroup = dxGroup2, dxWinner = dxWinner2, dxPair = dxPair2, dxBracket = dxBracket2, dxProfile = dxProfile2, dxVote = dxVote2, dxAwards = dxAwards2, dxHonours = dxHonours2, dxHighlights = dxHighlights2, dxMarkers = dxMarkers2, dxMarkerList = dxMarkerList2, dxSave = dxSave2, dxCSV = dxCSV2, dxStories = dxStories2, dxDraw = dxDraw2, dxTop = dxTop2, dxNext = dxNext2, dxPlayersTop = dxPlayersTop2, matchSide = matchSide2, matchPanel = matchPanel2, recentPlay = recentPlay2, dxToday = dxToday2, dxBug = dxBug2, dxGraphic = dxGraphic2, rOverlay = rOverlay2, rZone = rZone2, dxBroadcast = dxBroadcast2, rMatchday = rMatchday2, dxChange = dxChange2, cur = cur2, renderNav = renderNav2, sheet = sheet2, measureClock = measureClock2, render = render2, rLeague = rLeague2, turnHint = turnHint2, paintSync = paintSync2, queueAdvice = queueAdvice2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, passwordForm = passwordForm2, helperPanel = helperPanel2, helperOwner = helperOwner2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, invite = invite2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, loadPlayers = loadPlayers2, refresh = refresh2, reloadSoon = reloadSoon2;
   const TEAMS = {
     LM: { name: "La Masia", c: "#7a1f2b" },
     VC: { name: "Viva Cancun", c: "#2e9e4a" },
@@ -2512,7 +2526,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   }, 1e3);
   document.addEventListener("click", (e) => {
-    var _a;
+    var _a, _b;
     const b = e.target.closest("button");
     if (!b || !sb) return;
     if (b.dataset.pick) {
@@ -2558,6 +2572,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       askNotify2().then(() => render2());
       return;
     }
+    if (b.id === "aAddPlayer") {
+      const nm = $("aNewName").value.trim(), club = $("aNewClub").value;
+      if (nm.length < 2 || !club) {
+        say2("Enter a name and choose a club.");
+        return;
+      }
+      call("commish_add_player", { pname: nm, club, keeper: !!((_a = $("aNewGK")) == null ? void 0 : _a.checked) }, nm + " added to " + TEAMS[club].name + ".");
+      return;
+    }
     if (b.id === "aStreamSave") {
       call("commish_set_stream", { url: $("aStream").value.trim() }, "Stream link saved. It's on the Watch tab.");
       return;
@@ -2580,7 +2603,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return;
     }
     if (b.id === "aPause") {
-      const p = !((_a = S.meta) == null ? void 0 : _a.paused);
+      const p = !((_b = S.meta) == null ? void 0 : _b.paused);
       call("commish_set_paused", { p }, p ? "Draft paused." : "Draft resumed. The clock restarted for this pick.");
       return;
     }
@@ -2778,8 +2801,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
   };
   const ts = (v) => v ? Date.parse(v) : 0;
+  let playersLoading = null;
   async function loadLeague() {
     var _a;
+    await loadPlayers2();
     const { data, error } = await sb.from("league").select("*").eq("id", 1).maybeSingle();
     if (error) throw error;
     S.meta = data ? { status: data.status, order: data.draft_order || [], keepers: data.keepers || [], pickSecs: data.pick_secs, lock: data.lock_mode, paused: data.paused, startedAt: ts(data.started_at), turnAt: ts(data.turn_at), commissioner: data.commissioner, stream: data.stream_url || null, tiers: data.tiers || {}, tierPrices: data.tier_prices || null, budget: data.budget } : null;
@@ -2815,7 +2840,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (S.managers[S.me]) S.managers[S.me].queue = S.myQueue;
   }
   async function loadPicks() {
-    const { data, error } = await sb.from("picks").select("n,manager,player,auto,at").order("n");
+    const [{ data, error }] = await Promise.all([sb.from("picks").select("n,manager,player,auto,at").order("n"), loadPlayers2()]);
     if (error) throw error;
     S.picks = (data || []).filter((p) => PLAYERS[p.player]).map((p) => ({ n: p.n, mgr: p.manager, player: p.player, auto: p.auto, at: ts(p.at), _id: p.n }));
   }
