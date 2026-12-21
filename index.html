@@ -101,6 +101,9 @@ header{background:var(--blk);color:#fff}
 header{border-bottom:4px solid var(--red)}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 0 6px}
 .bar img{display:block;height:10vw;height:clamp(56px,10vw,104px);width:auto}
+.bar .homeLink{display:inline-flex;align-items:center;justify-self:start;min-height:44px;color:inherit;text-decoration:none;border-radius:4px}
+.bar .homeLink:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bar .homeLink:hover{opacity:.86}
 .bar .r{justify-self:end}.bar .r img{height:6vw;height:clamp(32px,6vw,62px)}
 header h1{font-family:Montserrat,"Barlow Condensed",sans-serif;font-weight:900;font-size:6.5vw;font-size:clamp(30px,6.5vw,64px);letter-spacing:.01em;text-align:center;white-space:nowrap}
 .sub{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:4px 0 14px}
@@ -159,6 +162,13 @@ details.roster summary::-webkit-details-marker{display:none}
 /* draft */
 .clockon{background:var(--blk);color:#fff;border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
 .clockon.mine{background:var(--red)}
+.draftInfo{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #ffffff40;padding-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+#syncWarning:empty{display:none}.draftInfo b{margin-right:10px}
+#syncState:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#80ecb3}
+#syncState.delayed:before{background:#ffce66}
+#syncRetry{color:white;border-color:currentColor;margin-left:6px}
+.queueAlert{border-left:3px solid var(--red);background:var(--me);padding:10px 12px;margin:10px 0}
+.queueReason{color:var(--red-ink);font-weight:600}
 .clockon strong{font:800 30px/1.05 "Barlow Condensed",sans-serif}
 .board{display:grid;gap:6px}
 .board>div{background:var(--card);border-radius:6px;padding:6px 8px;font-size:13px;line-height:1.25;min-height:46px}
@@ -171,6 +181,14 @@ details.roster summary::-webkit-details-marker{display:none}
 .filters input{flex:1 1 200px}
 
 /* teams colours */
+.miniCrest{display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:5px;flex:none}
+.scoreCrest{width:36px;height:36px;display:block;margin:0 auto 4px}
+.dxBug .miniCrest{width:1em;height:1em;vertical-align:bottom}
+@media(max-width:600px){
+  .scoreCrest{width:26px;height:26px}
+  td .miniCrest{width:17px;height:17px;margin-right:3px}
+  .dxBug .miniCrest{display:none}
+}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid #0003}
 
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -215,6 +233,375 @@ details.roster summary::-webkit-details-marker{display:none}
   .filters input,.filters select{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:no-preference){.clockon.mine{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #d4202a44}}}
+header .bar,header .sub{padding-left:16px;padding-right:16px}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.arena{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
+.arena>div,.roomForm{min-width:0;overflow-wrap:anywhere}
+.split,.poolRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.split h2{margin:0}
+.play,.altPlay{display:inline-block;text-decoration:none;font-weight:700;border-radius:8px;padding:11px 18px}
+.play{background:var(--red);color:white}
+.altPlay{border:2px solid var(--ink);color:var(--ink);padding:9px 16px}
+.legacyLink{color:var(--red-ink);font-weight:700}
+.entry{border-bottom:1px solid var(--line)}
+.entry>summary,.entry>div:first-child{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:13px 0}
+.entry>summary{cursor:pointer}
+.entry>summary b:last-child:after{content:" ＋";color:var(--red-ink)}
+.entry[open]>summary b:last-child:after{content:" −"}
+.entryRank{font:800 22px "Barlow Condensed",sans-serif;color:var(--mute)}
+.entry .split{padding:6px 8px;background:var(--card)}
+.entry .split span:nth-child(2){flex:1}
+.roomForm{display:grid;gap:14px}
+.roomForm input,#openName,#roomSearch{width:100%;margin-top:6px}
+.pool{max-height:65vh;overflow:auto;margin-top:12px;overscroll-behavior:contain}
+.poolRow{padding:9px 0;border-bottom:1px solid var(--line)}
+.poolRow>div{flex:1;min-width:110px}
+#openClub,#openFilter{min-width:0;flex:1 1 145px}
+#moreSheet{max-height:85vh;overflow:auto}
+#v-squad .pitch{margin-bottom:10px}
+#v-public .pitch{margin-top:12px}
+#v-rooms .arena{margin-top:20px}
+#v-rooms h3{margin-bottom:12px}
+.returnSquad{display:none}
+@media(max-width:800px){
+  main.wrap{padding-top:16px;padding-bottom:110px}
+  .arena{grid-template-columns:minmax(0,1fr);gap:26px}
+  .pool{max-height:none}
+  .play,.altPlay{padding-left:12px;padding-right:12px}
+  .poolHeader{position:-webkit-sticky;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+  .returnSquad{display:block}
+  #tabbar a span{font-size:10px}
+}
+@media(max-width:420px){header .bar,header .sub{padding-left:8px;padding-right:8px}header h1{font-size:6.6vw}}
+@media(min-width:801px){#v-squad .pitch,#v-public .pitch{min-height:370px}}
+.mc{max-width:1060px;margin:0 auto}
+.mc h2,.mc h3{margin:0}
+.mc select{max-width:100%;min-width:0}
+.mcTop,.mcFlex,.mcControl,.mcTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mcTop{justify-content:space-between;margin-bottom:14px}
+.mcScore{background:#121215;color:white;padding:16px 18px 18px;border-radius:12px;border-bottom:4px solid var(--red)}
+.mcMeta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600}
+.mcMeta time{font-variant-numeric:tabular-nums;font-size:18px}
+.mcLamp{width:9px;height:9px;border-radius:50%;background:#ff545d;display:inline-block}
+.mcClubs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;text-align:center;line-height:1.1;font:bold 25px "Barlow Condensed",sans-serif}
+.mcScoreline{font:800 56px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.mcControl{margin:12px 0}
+.mcControl button{flex:1 1 auto;font-size:15px;padding:0 12px}
+.mcColumns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:16px}
+.mcTabs{gap:4px;background:var(--card);padding:4px;border-radius:10px;margin:10px 0}
+.mcTabs button{flex:1 1 0;border:0;padding:4px 6px;font-size:15px;line-height:1.15}
+.mcTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mcCard{display:inline-block;width:11px;height:15px;border-radius:2px;background:#ffc728;vertical-align:-2px;margin-right:5px;box-shadow:0 0 0 1px #0002}
+.mcCard.red{background:#e9313b}
+.mcPlayer{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);padding:12px 4px;text-align:left;border-radius:0}
+.mcPlayer span:last-child{color:var(--red-ink);font-size:14px}
+.mcPlayer:hover{background:var(--card)}
+.mcFeed{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.mcFeed time{font-weight:700;font-variant-numeric:tabular-nums}
+.mcFeed button{padding:0 9px}
+.mcEdit{border:2px solid var(--line);padding:16px;border-radius:10px}
+.mcEdit label,.mcEdit select{display:block;width:100%;margin:6px 0}
+.mcEdit label{font-size:14px;font-weight:600}
+.mc .mcTiny{font-size:14px;line-height:1.35;margin:10px 0}
+.mc .mcSync{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;min-height:32px;flex-wrap:wrap}
+.mc .mcLink{font-size:14px;padding:0 10px}
+.mc .mcAlert{background:var(--me);color:var(--red-ink);padding:10px;border-radius:8px;margin:6px 0}
+.mc .mcUndo{font-size:14px;border:0;padding:0 6px;text-decoration:underline}
+.mc .mcBoard{margin-top:20px}
+.mcLiveLink{color:var(--red-ink);font-weight:700}
+.mcBanner{margin-bottom:16px;padding:12px;background:var(--me);border-left:3px solid var(--red)}
+.mcBanner:empty{display:none}
+body.onAir>header,body.onAir>#tabbar,body.onAir #status,body.onAir #liveFlag{display:none}
+body.onAir .mc{max-width:none}
+body.onAir .mcScoreline{font-size:9vw;font-size:clamp(56px,9vw,128px)}
+body.onAir .mcClubs{font-size:4vw;font-size:clamp(23px,4vw,56px)}
+body.onAir .mcColumns{font-size:2vw;font-size:clamp(16px,2vw,29px)}
+body.onAir .mcFeed{grid-template-columns:3.5em minmax(0,1fr)}
+body.onAir .mcFeed .small{font-size:.8em}
+@media(max-width:740px){
+  body.scoring>header .sub{display:none}
+  body.scoring>header .bar{padding:5px 10px}
+  body.scoring>header .bar img{height:30px}
+  body.scoring>header .bar .r img{height:18px}
+  body.scoring>header h1{font-size:20px}
+  body.scoring main.wrap{padding-top:8px}
+  .mc .mcSync,.mcControl,.mcTabs{margin:4px 0}
+  .mcColumns{margin-top:4px}
+  .mcColumns{grid-template-columns:minmax(0,1fr);gap:20px}
+  .mcTop{margin:0 0 10px}
+  .mcTop select{width:100%;flex:1 1 100%}
+  .mcScore{padding:9px 8px 12px}
+  .mcScoreline{font-size:40px}
+  .mcClubs{font-size:19px;gap:6px}
+  .mcMeta,.mcTabs button{font-size:14px}
+  .mcControl button{font-size:14px;padding:0 8px}
+  .mcControl{margin:5px 0}
+  .mcEdit{padding:10px}
+  .mcEdit h3{font-size:18px}
+  .mcEdit label,.mcEdit select{margin:3px 0}
+  .mc .mcPinned{position:-webkit-sticky;position:sticky;top:0;background:var(--bg);z-index:8;padding-top:4px}
+  .mcFeed{gap:6px}
+}
+/* Matchday, broadcast sources and story studio */
+@media(min-width:701px){
+  .navrow nav{flex-wrap:wrap;gap:0}
+  .navrow nav a{padding:11px 9px 9px;font-size:14px}
+}
+.dx{max-width:1120px;margin:auto}
+.dx h2,.dx h3{margin:0}
+.dx h3{margin-bottom:10px}
+.dx .dxBar,.dxBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dxTabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:20px}
+.dxTabs button,.dxText{border:0;min-height:40px;font-size:15px;padding:0 12px}
+.dxTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dxTabs button:not([aria-pressed=true]):hover,.dxText:hover{background:var(--me);color:var(--red-ink)}
+.dx .dxText{padding:0;color:var(--red-ink);text-align:left}
+.dxGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.dxGrid>*,.dx select,.dx input{min-width:0;max-width:100%}
+.dx select,.dx input{width:100%;margin:6px 0 14px}
+.dxHero,.dxDark{color:#fff;background:#141416;border-radius:12px;padding:22px;overflow-wrap:anywhere}
+.dxHero{border-top:4px solid #e52734;background:linear-gradient(115deg,#121214 58%,#29292e 58%)}
+.dxHero h2{font-size:4vw;font-size:clamp(30px,4vw,50px);margin:16px 0}
+.dxHero .mute,.dxDark .mute{color:#c6c6cc}
+.dxHero a,.dxDark a{color:#fff}
+.dxHero .entry,.dxDark .entry{border-color:#ffffff30}
+.dxHero button,.dxDark button{color:#fff;border-color:#fff}
+.dxScore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:800 2.6vw/1.1 "Barlow Condensed",sans-serif;font:800 clamp(19px,2.6vw,34px)/1.1 "Barlow Condensed",sans-serif;padding:26px 0}
+.dxScore strong{font-size:5vw;font-size:clamp(36px,5vw,70px);white-space:nowrap}
+.dxLine{padding:13px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.dxLine>span:first-child{flex:1}
+.dxLine strong{font-variant-numeric:tabular-nums}
+.dxSection{margin-top:24px}
+.dxMini{font-size:13px;color:var(--mute);margin:8px 0 14px}
+.dxMeter{height:5px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.dxMeter div{height:100%;background:var(--red)}
+.dxProfile{padding:20px 0}
+.dxAwards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dxAwards article{background:var(--card);padding:20px;border-left:4px solid var(--red);overflow-wrap:anywhere}
+.dxAwards article b{font:800 27px/1.2 "Barlow Condensed",sans-serif}
+.dxBracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:18px}
+.dxTie{margin:14px 0;border-left:3px solid var(--red);background:var(--card);padding:12px}
+.dxTie .dxBar{padding:4px 0}
+.dxRise{color:#16804a}.dxFall{color:var(--red-ink)}
+.dxMove{display:inline-block;margin-left:6px;font-size:13px;font-weight:700}
+.dxStory{display:block;width:100%;max-width:342px;height:auto;margin:0 auto;border-radius:8px}
+.dxBug{display:inline-flex;align-items:stretch;background:#111115;color:#fff;font:800 29px/1 "Barlow Condensed",sans-serif;overflow:hidden;border-radius:4px;box-shadow:0 2px 8px #0004}
+.dxBug span,.dxBug time{padding:12px}
+.dxBug .dxBrand{background:#d4202a;font-style:italic}
+.dxBug .dxNum{background:white;color:#111}
+.dxBug time{font-variant-numeric:tabular-nums;background:#34343b}
+.dxPreview{padding:24px 12px;min-height:180px;background:repeating-linear-gradient(90deg,#20663c 0 10%,#1a5932 10% 20%);border-radius:10px}
+.dxGoal{display:table;max-width:100%;padding:14px 20px;background:#d4202a;color:white;font:800 28px/1.15 "Barlow Condensed",sans-serif;border-left:6px solid white;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.dxGoal,.dxEnter{animation:dxSlide .38s ease-out both}@keyframes dxSlide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}}
+#dxToast:not(:empty){position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:88px;width:min(92%,460px);box-shadow:0 6px 28px #0005}
+#dxToast .dxGoal{font-size:21px;width:100%}
+body.dxScreen>header,body.dxScreen #tabbar,body.dxScreen #liveFlag,body.dxScreen #status,body.dxScreen #dxToast,body.dxScreen .demoBar{display:none!important}
+body.dxScreen main.wrap{max-width:none;padding:0}
+html.dxTransparent,body.dxOverlay{background:transparent!important}
+body.dxOverlay #v-overlay{padding:3vw}
+.dxZone{min-height:100vh;background:linear-gradient(119deg,#101014 62%,#1b1b21 62%);color:white;padding:3vw 4vw;overflow-wrap:anywhere;border-top:7px solid var(--red)}
+.dxZone .dxScore{padding:6vh 0}
+.dxZone .dxZoneFoot{border-top:2px solid #ffffff36;padding-top:15px;margin-top:4vh}
+.dxZone h2{font:800 5vw/1 "Barlow Condensed",sans-serif;font:800 clamp(32px,5vw,90px)/1 "Barlow Condensed",sans-serif;margin:3vw 0}
+.dxZone .dxLine{font-size:2.3vw;font-size:clamp(17px,2.3vw,48px);border-color:#ffffff36;padding:1.3vw 0}
+.dxZone .dxScore{font-size:5vw;font-size:clamp(22px,5vw,95px)}
+.dxZone .dxScore strong{font-size:10vw;font-size:clamp(40px,10vw,200px)}
+.dxZone button,.dxZone a{color:white;border-color:#666}
+.dxZone .dxMove{font-size:0.72em}
+.dxZone .dxRise{color:#6ceaac}.dxZone .dxFall{color:#ff838c}
+.dxZone .dxMini{color:#bbb}
+.dxZone img{width:100px;max-width:20vw}
+.dxZone .dxBar{font-size:2vw;font-size:clamp(17px,2vw,37px)}
+@media(max-width:740px){
+  .dxGrid,.dxBracket,.dxAwards{grid-template-columns:minmax(0,1fr);gap:18px}
+  .dxBracket{gap:0}
+  .dxHero,.dxDark{padding:16px}
+  .dxTabs{gap:3px;margin-bottom:14px}
+  .dxTabs button{padding:0 8px;font-size:14px;min-height:44px}
+  .dxBug{font-size:19px}
+  .dxBug span,.dxBug time{padding:9px 6px}
+  .dxScore{gap:6px}
+  .dxHero .dxScore{font-size:17px}
+  .dxHero .dxScore strong{font-size:30px}
+  .dx th,.dx td{padding:8px 3px;font-size:13px}
+  .dx .dxText{min-height:44px}
+}
+/* Matchday identity and live scoreboard */
+.phoneSub,.mobileHeading,.jumpPool,.dxScroll{display:none}
+.matchPanel.dxHero{position:relative;isolation:isolate;overflow:hidden;background:#15161c;border:0;border-radius:16px;padding:18px 20px}
+.matchPanel:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,#ffffff07 0 28%,transparent 28% 72%,#ffffff07 72% 100%)}
+.matchPanel .dxScore{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:14px 0 19px}
+.sideStrip{display:flex;align-items:center;flex-direction:column;gap:9px;font-size:20px;line-height:1.1}
+.clubShield{display:block;width:58px;height:64px}
+.matchPanel .dxScore strong{font:800 62px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.scoreTop{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;color:#dedee4}
+.scoreTop time{color:#fff;font-variant-numeric:tabular-nums}
+.scoreStatus{display:inline-flex;gap:7px;align-items:center}
+.scoreStatus.live{color:#ff858a}
+.matchActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.matchActions .play,.matchActions button{display:flex;gap:6px;align-items:center;justify-content:center;border:0;font-size:15px;min-height:44px;padding:0 6px}
+.matchActions button{background:#313139}
+.myResult{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;margin:12px 0;padding:14px;color:var(--ink);text-decoration:none}
+.myResult .teamId{flex:1;overflow-wrap:anywhere}
+.myResult small{display:block;font-size:13px;color:var(--mute)}
+.myResult .standing{font:bold 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.myResult .pointSum{display:flex;align-items:baseline;gap:4px}
+.myResult .pointSum b{font:800 26px/1 "Barlow Condensed",sans-serif}
+.myResult .arrow{font-size:24px;color:var(--mute)}
+.dxRecent{display:grid;grid-template-columns:46px 20px minmax(0,1fr) auto;gap:9px;padding:13px 0;align-items:center;border-bottom:1px solid var(--line)}
+.dxRecent time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dxRecent small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+.dxRecent .kind{font-size:13px;font-weight:600}
+.dxRecent svg{width:18px;height:18px}
+.dxRank{display:inline-block;width:28px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dxZone .dxRank{color:#bcbcc7;width:1.8em}
+.rowTotal{margin-right:10px;color:var(--mute);font-weight:500}
+@media(max-width:700px){
+  body:not(.dxScreen){font-family:Barlow,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.42}
+  h2,h3{letter-spacing:-.02em}
+  .phoneSub,.mobileHeading{display:block}
+  body:not(.dxScreen)>header{border-bottom:0;background:#111217}
+  body:not(.dxScreen)>header .bar{display:grid;grid-template-columns:36px 1fr auto;gap:10px;min-height:62px;padding:9px 16px}
+  body:not(.dxScreen)>header .bar img{height:38px}
+  body:not(.dxScreen)>header .bar .r img{height:24px}
+  body:not(.dxScreen)>header h1{font-size:20px;text-align:left;font-style:italic;letter-spacing:-.03em;line-height:1.05}
+  .phoneSub{font:600 11px/1.4 Barlow,Arial,sans-serif;letter-spacing:.06em;color:#c9c9d2;margin-top:2px}
+  header .sub p{display:none}
+  header .sub{display:block;padding:0}
+  body:not(.dxScreen)>header .sub .clock{background:#23252c;border-radius:0;display:flex;align-items:center;justify-content:space-between;padding:6px 14px;text-align:left;gap:10px}
+  header .clock strong{font-size:16px;white-space:nowrap}
+  .lockedUI>header .sub{display:none}
+  .lockedUI>header{box-shadow:inset 0 -2px var(--red)}
+  main.wrap{padding:16px 15px calc(90px + 0px);padding:16px 15px calc(90px + env(safe-area-inset-bottom))}
+  .demoBar{font:600 12px Arial,sans-serif}
+  body:not(.dxScreen) .demoBar{padding:4px 8px!important;gap:5px!important;justify-content:space-between!important;flex-wrap:nowrap!important}
+  .demoBar b{display:none}
+  .demoBar select,.demoBar button.sm{font-size:12px;min-height:38px;border-width:1px;padding:0 5px;max-width:37%}
+  .demoBar select{flex:1}
+  .demoBar button.sm{background:var(--ink);color:var(--bg);font-size:0}
+  .demoBar button.sm:after{content:"Demo goal";font-size:12px}
+  #tabbar{background:#121318;border-top:1px solid #383842;box-shadow:0 -3px 16px #0001}
+  #tabbar a,#tabbar button{gap:5px;min-height:64px;padding:7px 0 6px;color:#bcbec8;font:600 11px/1 -apple-system,"Segoe UI",Arial,sans-serif}
+  #tabbar a span,#tabbar button span{font-size:11px}
+  #tabbar [aria-current],#tabbar [aria-expanded=true]{color:#fff}
+  #tabbar [aria-current] svg{color:#ff6068}
+  #tabbar [aria-current]:before{background:#fa424d;border-radius:0 0 4px 4px;top:-1px;left:24%;right:24%}
+  #moreSheet:not([hidden]){border-radius:20px 20px 0 0;padding:10px 16px calc(18px + 0px);padding:10px 16px calc(18px + env(safe-area-inset-bottom))}
+  #moreLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #moreSheet a{padding:12px;min-height:52px;background:var(--card);border:0;border-radius:10px;font-size:15px}
+  #moreSheet .snd{justify-content:center}
+  .dx>.dxBar>.legacyLink{display:none}
+  .dx>.dxBar .mobileHeading{font-size:13px;font-weight:600;color:var(--mute)}
+  .dx>.dxBar h2{font-size:29px}
+  .dxRail{display:flex;align-items:center;margin:5px -15px 14px;border-bottom:1px solid var(--line)}
+  .dxTabs{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:0 15px;gap:18px;border:0;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,black 93%,transparent);-webkit-mask-image:linear-gradient(90deg,black 93%,transparent)}
+  .dxScroll{display:grid;place-items:center;padding:0;min-width:44px;height:44px;background:var(--bg);border:0;font-size:24px;color:var(--ink)}
+  .dxScroll svg{width:20px;height:20px}
+  .dxTabs::-webkit-scrollbar{display:none}
+  .dxTabs button,.dxTabs button[aria-pressed=true]{background:none;color:var(--mute);font-size:15px;border-radius:0;flex:none;white-space:nowrap;border-bottom:3px solid transparent;padding:4px 0 2px}
+  .dxTabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--red)}
+  .dxTabs button:last-child{margin-right:15px}
+  .dx .dxSection{margin-top:19px}
+  .dx h3{font-size:22px;margin-bottom:4px}
+  .dxGrid{gap:20px}
+  .dx .dxLine{padding:12px 0;font-size:15px}
+  .dxHero.matchPanel{padding:14px 14px 13px}
+  .matchPanel .dxScore{align-items:start;gap:5px;padding:14px 0 15px}
+  .sideStrip{font-size:15px;gap:6px;line-height:1.15;text-wrap:balance;overflow-wrap:normal}
+  .clubShield{width:45px;height:50px}
+  .matchPanel .dxScore strong{font-size:48px;letter-spacing:-1px;padding-top:8px}
+  .scoreTop{font-size:13px}
+  .scoreTop time{font-size:16px}
+  .matchActions .play,.matchActions button{font-size:14px;min-height:44px}
+  .myResult{margin-top:10px;padding:12px;gap:8px}
+  .myResult .teamId{font-size:15px}
+  .myResult .standing{padding-right:8px;border-right:1px solid var(--line);font-size:24px}
+  .myResult .pointSum b{font-size:22px}
+  .dxRecent{padding:12px 0;gap:7px;font-size:15px}
+  .dx .dxMini{line-height:1.4}
+  .dx .dxAwards{gap:10px}
+  .dxAwards article{border-radius:0 10px 10px 0;padding:15px}
+  .dxAwards p{margin:6px 0}
+  .dx .dxBracket{gap:0}
+  .dxTie{border-radius:0 10px 10px 0;margin:12px 0}
+  .dxTie .dxMini{margin:0 0 6px}
+  .dxTie .dxBar{padding:3px 0}
+  .dx td,.dx th{font-variant-numeric:tabular-nums;text-align:center}
+  .dx td:nth-child(2),.dx th:nth-child(2){text-align:left;max-width:115px}
+  .dx .dxGrid label,.mcEdit label{font-size:14px;font-weight:600}
+  .dx select,.mc select,.dx input{font-size:16px}
+  .mcBanner{font-size:14px;line-height:1.4;padding:10px 12px;border-radius:0 9px 9px 0;margin:0 0 15px}
+  .mc .mcTop h2{font-size:25px}
+  .mc .mcTop{gap:6px;margin-bottom:6px}
+  .mc .mcTop button{font-size:14px;border:1px solid var(--line);background:var(--card)}
+  .mc .mcPinned{padding-top:4px}
+  .mcScore{border:0;background:linear-gradient(110deg,#22232b 22%,#14151a 22%,#14151a 78%,#22232b 78%);padding:10px 9px 12px}
+  .mc .mcMeta{font-size:13px}
+  .mcClubs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:17px;line-height:1.12}
+  .mcScoreline{font-size:37px;white-space:nowrap}
+  .mc .mcSync{min-height:36px;margin:0}
+  .mc .mcUndo{font-size:14px;min-height:44px;text-decoration:none;font-weight:700;color:var(--red-ink);padding:0 8px}
+  .mc .mcSync .mcUndo{min-height:40px}
+  .mc .mcControl button{font-size:15px;border-width:1px}
+  .mcTabs{margin:8px 0;gap:5px;padding:4px}
+  .mcTabs button{min-height:44px;font-size:15px}
+  .mcTabs button[data-mckind="g"][aria-pressed=true]{background:var(--red);color:white}
+  .mc .mcPlayer{min-height:56px;font-size:16px;padding:6px 0}
+  .mc .mcPlayer span:last-child{background:var(--me);padding:8px 10px;border-radius:8px;font-size:14px;max-width:46%;text-align:right}
+  .mc .mcEdit{padding:14px}
+  .mc .mcEdit select{margin:5px 0 10px}
+  .mc .mcEdit h3{font-size:21px;margin:0 0 12px}
+  .mc .mcFeed{font-size:15px;padding:14px 0}
+  .mc .mcColumns{gap:24px}
+  .mc .mcLink,main button.sm,#moreSheet button.sm{min-height:44px}
+  main select,main input:not([type=checkbox]){font-size:16px;max-width:100%}
+  main .legacyLink{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px}
+  #v-public .dxBar h2{margin:0}
+  #v-public .arena>div:first-child>p{margin:10px 0 14px}
+  #v-public .arena>div:first-child>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #v-public .play,#v-public .altPlay{text-align:center;font-size:15px;padding:11px 5px}
+  #v-public .entry>summary,#v-public .entry>div:first-child{font-size:15px;padding:14px 0}
+  #v-public .entryRank{font-size:19px}
+  .pitch{border-radius:14px}
+  .pitch .slot{width:94px}
+  .pitch .slot svg{width:47px}
+  .pitch .slot .nm{font-size:12px}
+  .pitch .slot .pt{font-size:11px;margin:0}
+  .jumpPool{display:block;width:100%;margin-bottom:12px}
+  .poolHeader{box-shadow:0 4px 6px -6px #0006}
+  .poolRow{min-height:60px}
+  .arena .split h2{font-size:24px}
+  #v-schedule .stack tr{border-bottom:1px solid var(--line)}
+  .dxRise{color:#137447}
+  #dxToast:not(:empty){width:calc(100% - 28px);bottom:calc(74px + 0px);bottom:calc(74px + env(safe-area-inset-bottom));pointer-events:none;border-radius:12px;overflow:hidden}
+  #dxToast .dxGoal{border-left:5px solid #ffce47;background:#191a21;padding:14px 15px;font-size:17px}
+}
+@media(prefers-color-scheme:dark){.dxRise{color:#65de9a}}
+@media(max-width:355px){
+  .dxHero.matchPanel{padding:12px 10px}
+  .matchPanel .dxScore strong{font-size:36px}
+  .sideStrip{font-size:14px}
+  .mcClubs{font-size:15px}
+  .mcScoreline{font-size:31px}
+  .dxRecent{font-size:14px;grid-template-columns:40px 18px minmax(0,1fr) auto}
+  .dxRecent time{font-size:13px}
+  .pitch .slot{width:86px}
+  .pitch .slot svg{width:40px}
+  .mcTabs button{font-size:13px}
+  #tabbar a span,#tabbar button span{font-size:10px}
+}
+.helperWrap{max-width:490px;margin:12px auto}
+.helperBox{line-height:1.45;margin:14px 0;overflow-wrap:anywhere}
+.helperBox summary{cursor:pointer;padding:6px 0}
+.helperBox h3{font-size:24px;margin:8px 0}
+.helperBox p{font-size:15px}
+.helperTag{font-size:12px;letter-spacing:.12em;color:var(--red)}
+.helperBox .box{border:0;padding:0;margin:10px 0}
+.helperBox .row,.helperForm{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.helperForm{max-width:460px;font-weight:700}
+.helperBox input,.helperBox button{font-size:16px;min-height:46px;max-width:100%;white-space:normal}
+.helperBox input{width:100%}
+#helperNotice{font-size:14px;margin-bottom:6px}
 
 .nogap .top>*,.nogap .brand>*,.nogap .sub>*,.nogap .kgrid label>*,.nogap nav>*,.nogap .navrow>*,.nogap .snd>*,.nogap .row>*,.nogap .lead summary>*,.nogap .clockon>*,.nogap .filters>*{margin-right:8px;margin-bottom:4px}</style>
 <script>/* flex gap check: older browsers get margins instead */(function(){try{var d=document.createElement("div");d.style.display="flex";d.style.flexDirection="column";d.style.rowGap="1px";d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));document.documentElement.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);if(!ok)document.documentElement.className+=" nogap"}catch(e){}})()</script>
@@ -232,9 +619,9 @@ new MutationObserver(() => {
 <body>
 <header>
   <div class="wrap bar">
-    <img src="eopl.webp" alt="Eastern Ontario Premier League" width="174" height="194">
-    <h1>FANTASY SIX</h1>
-    <div class="r"><img src="rsn.webp" alt="RSN" width="265" height="135"></div>
+    <a class="homeLink" href="https://rsnsoccer.com/" aria-label="EOPL – RSN Soccer homepage"><img src="eopl.webp" alt="Eastern Ontario Premier League" width="174" height="194"></a>
+    <a class="homeLink" href="https://rsnsoccer.com/" aria-label="Fantasy Six – RSN Soccer homepage"><h1>FANTASY SIX<small class="phoneSub">EOPL WINTER CLASSIC</small></h1></a>
+    <a class="homeLink r" href="https://rsnsoccer.com/" aria-label="RSN Soccer homepage"><img src="rsn.webp" alt="RSN" width="265" height="135"></a>
   </div>
   <div class="wrap sub">
     <p>EOPL Winter Classic · Sun Dec 27, 2026 · Benson Centre, Cornwall</p>
@@ -245,7 +632,16 @@ new MutationObserver(() => {
 
 <main class="wrap">
   <div id="status" class="note" hidden></div>
-  <section id="v-league"></section>
+  <div id="liveFlag" class="mcBanner"></div>
+  <section id="v-centre" hidden></section>
+  <section id="v-matchday" hidden></section>
+  <section id="v-overlay" hidden></section>
+  <section id="v-zone" hidden></section>
+  <div id="dxToast" role="status"></div>
+  <section id="v-public"></section>
+  <section id="v-squad" hidden></section>
+  <section id="v-rooms" hidden></section>
+  <section id="v-league" hidden></section>
   <section id="v-draft" hidden></section>
   <section id="v-team" hidden></section>
   <section id="v-players" hidden></section>
@@ -264,6 +660,8 @@ new MutationObserver(() => {
 <script src="config.js"></script>
 <script>
 var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
@@ -279,15 +677,18 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 {
-  let matchTeams2 = function(m, st) {
+  let clubMark2 = function(t, cls = "clubShield") {
+    return CRESTS[t] ? '<svg xmlns="http://www.w3.org/2000/svg" class="'.concat(cls, '" viewBox="0 0 100 100" aria-hidden="true">').concat(CRESTS[t], "</svg>") : "";
+  }, matchTeams2 = function(m, st) {
     return m.po ? [st == null ? void 0 : st.h, st == null ? void 0 : st.a] : [m.h, m.a];
   }, playerPoints2 = function() {
     const P = {};
     PIDS.forEach((id) => P[id] = { total: 0, g: 0, a: 0, lines: [] });
     for (const m of MATCHES) {
       const st = S.stats[m.id];
-      if (!st || !st.done) continue;
+      if (!st || !st.done && !st.live) continue;
       const [h, a] = matchTeams2(m, st);
       if (!h || !a) continue;
       const hs = +st.hs || 0, as = +st.as || 0;
@@ -310,7 +711,7 @@ var __spreadValues = (a, b) => {
         for (const id of PIDS.filter((p) => PLAYERS[p].team === t)) {
           const e = (st.ev || {})[id] || {};
           const g = +e.g || 0, as2 = +e.a || 0, y = +e.y || 0, r = +e.r || 0;
-          const pts = g * PTS.g + as2 * PTS.a + y * PTS.y + r * PTS.r + (res[t] ? PTS[res[t]] : 0) + (cs[t] ? PTS.cs : 0);
+          const pts = g * PTS.g + as2 * PTS.a + y * PTS.y + r * PTS.r + (st.done && res[t] ? PTS[res[t]] : 0) + (st.done && cs[t] ? PTS.cs : 0);
           P[id].total += pts;
           P[id].g += g;
           P[id].a += as2;
@@ -357,7 +758,7 @@ var __spreadValues = (a, b) => {
     if (!pool.length) pool = PIDS.filter((id) => !tk[id]);
     return pool[Math.floor(Math.random() * pool.length)] || null;
   }, pitch2 = function(mgr, o = {}) {
-    const m = S.managers[mgr] || {}, r = teamsOf2()[mgr] || [], PP = o.PP || playerPoints2();
+    const m = o.roster ? { captain: o.captain } : S.managers[mgr] || {}, r = o.roster || teamsOf2()[mgr] || [], PP = o.PP || playerPoints2();
     const gk = r.find(isGK), field = r.filter((p) => p !== gk);
     const fill = [gk, ...field.slice(0, 5)];
     let tot = 0;
@@ -366,26 +767,514 @@ var __spreadValues = (a, b) => {
       const p = fill[i], pos = "left:".concat(s.x, "%;top:").concat(s.y, "%");
       if (!p) return '<div class="slot empty" style="'.concat(pos, '">').concat(shirt(s.c, s.d), '<span class="nm">').concat(i ? "Pick" : "Keeper", "</span></div>");
       const cap = p === m.captain, pts = PP[p].total * (cap ? 2 : 1), can = o.edit && !cap;
-      return "<".concat(can ? "button" : "div", ' class="slot" style="').concat(pos, '"').concat(can ? ' data-cap="'.concat(p, '" aria-label="Make ').concat(esc(PLAYERS[p].name), ' captain"') : "", ">").concat(shirt(s.c, s.d)).concat(cap ? '<span class="cb" title="Captain">C</span>' : "").concat(i === 0 ? '<span class="gk">GK</span>' : "", '<span class="nm" title="').concat(pname(p), '">').concat(esc(short(PLAYERS[p].name)), '</span><br><span class="pt">').concat(pts, " pts</span></").concat(can ? "button" : "div", ">");
+      return "<".concat(can ? "button" : "div", ' class="slot" style="').concat(pos, '"').concat(can ? " data-".concat(o.roster ? "opencap" : "cap", '="').concat(p, '" aria-label="Make ').concat(esc(PLAYERS[p].name), ' captain"') : "", ">").concat(shirt(s.c, s.d)).concat(cap ? '<span class="cb" title="Captain">C</span>' : "").concat(i === 0 ? '<span class="gk">GK</span>' : "", '<span class="nm" title="').concat(pname(p), '">').concat(esc(short(PLAYERS[p].name)), '</span><br><span class="pt">').concat(pts, " pts</span></").concat(can ? "button" : "div", ">");
     }).join(""), "</div>");
+  }, modeNotice2 = function() {
+    return '<div role="status">'.concat(modes.error ? '<div class="note">'.concat(esc(modes.error), ' <button class="sm" data-mode="retry">Retry</button></div>') : "").concat(modes.message ? '<div class="note">'.concat(esc(modes.message), "</div>") : "", "</div>");
+  }, entryList2 = function(rows, ranked = true) {
+    const pp = playerPoints2();
+    return rows.map((t) => {
+      const title = '<span class="entryRank">'.concat(ranked ? t.pos : "\u2013", "</span><b>").concat(esc(t.team)).concat(ranked ? dxMovement(t.movement) : "").concat(t.mine ? ' <span class="pill cap">You</span>' : "", "</b><b>").concat(ranked ? t.total + " pts" : "", "</b>");
+      return t.roster ? '<details class="entry"><summary>'.concat(title, "</summary>").concat(t.roster.map((id) => '<div class="split small">'.concat(tdot(PLAYERS[id].team), " <span>").concat(pname(id)).concat(id === t.captain ? " \xB7 C \xD72" : "", "</span><b>").concat(pp[id].total * (id === t.captain ? 2 : 1), "</b></div>")).join(""), "</details>") : '<div class="entry"><div>'.concat(title, "</div></div>");
+    }).join("");
+  }, rPublic2 = function() {
+    const b = modes.board, m = b == null ? void 0 : b.mine;
+    $("v-public").innerHTML = modeNotice2() + '<div class="arena">\n  <div><div class="dxBar"><h2>Public league</h2><a class="legacyLink" href="#matchday">Matchday \u2192</a></div>\n  <p>One leaderboard for everyone. Pick six players, including one keeper, with up to two from each club. Other managers can pick the same players.</p>\n  <div class="row">'.concat((b == null ? void 0 : b.closed) && !m ? '<a class="play" href="#schedule">Match schedule</a>' : '<a class="play" href="#squad">'.concat((b == null ? void 0 : b.closed) ? "View squad" : m ? "Edit my squad" : "Build my squad", "</a>"), '<a class="altPlay" href="#rooms">Private draft</a></div>\n  <p class="small mute">').concat((b == null ? void 0 : b.closed) ? "Lineups locked \xB7 Captain scores double" : "Lineups stay hidden until the lock \xB7 Dec 27, 9:25 a.m. ET", "</p>\n  ").concat(m ? "<h3>".concat(esc(m.team), " \xB7 ").concat(m.total, " pts</h3>") : "", "\n  ").concat(m ? pitch2(null, { roster: m.roster, captain: m.captain }) : "", '\n  <a class="legacyLink" href="#league">Original commissioner draft \u2192</a></div>\n  <div><div class="split"><h2>Standings</h2><b>').concat(b ? b.count + " teams" : "", "</b></div>\n  ").concat(!b ? modes.error ? "" : "Loading standings\u2026" : !b.count ? "No squads submitted yet." : '<p class="small mute">'.concat(b.closed ? "Tap a team for points. Arrows show movement since the last scoring change." : "Teams are listed alphabetically until lock.", "</p>\n  ").concat(m && !b.rows.some((r) => r.mine) ? entryList2([m], b.closed) : "", "\n  ").concat(entryList2(b.rows, b.closed), "\n  ").concat(b.count > 25 ? '<div class="split"><button class="sm" data-mode="prev" '.concat(!modes.page ? "disabled" : "", ">Previous</button>Page ").concat(modes.page + 1, " of ").concat(Math.ceil(b.count / 25), '<button class="sm" data-mode="next" ').concat((modes.page + 1) * 25 >= b.count ? "disabled" : "", ">Next</button></div>") : ""), "\n  </div></div>");
+  }, signInCard2 = function(title) {
+    return "<h2>".concat(title, '</h2><form id="loginF" class="box" style="max-width:520px"><label for="lem">Sign in with your email to play</label><div class="row"><input id="lem" type="email" autocomplete="email" required placeholder="you@example.com"><button class="go">Email me a sign-in link</button></div></form><p><a class="legacyLink" href="#public">View public standings</a></p>');
+  }, openBlock2 = function(ids, id) {
+    if (ids.includes(id)) return "";
+    if (ids.length >= 6) return "Full";
+    if (isGK(id) && ids.some(isGK)) return "Keeper filled";
+    if (!isGK(id) && ids.length === 5 && !ids.some(isGK)) return "Keeper needed";
+    if (ids.filter((x) => PLAYERS[x].team === PLAYERS[id].team).length >= 2) return "Club limit";
+    return "";
+  }, playerPool2 = function() {
+    const d = modes.edit;
+    const ids = PIDS.filter((id) => (!modes.club || (modes.club === "GK" ? isGK(id) : PLAYERS[id].team === modes.club)) && PLAYERS[id].name.toLowerCase().includes(modes.filter.toLowerCase()));
+    return ids.map((id) => {
+      const picked = d.ids.includes(id), reason = openBlock2(d.ids, id);
+      return '<div class="poolRow"><div><b>'.concat(pname(id), '</b><div class="small mute">').concat(tdot(PLAYERS[id].team)).concat(TEAMS[PLAYERS[id].team].name).concat(isGK(id) ? " \xB7 GK" : "", '</div></div><button class="sm ').concat(picked ? "" : "go", '" data-openpick="').concat(id, '" ').concat(reason || modes.busy ? "disabled" : "", ">").concat(picked ? "Remove" : reason || "Add", "</button></div>");
+    }).join("") || "No matching players.";
+  }, rSquad2 = function() {
+    const v = $("v-squad"), d = modes.edit;
+    if (!S.me) {
+      v.innerHTML = signInCard2("Join the public league");
+      return;
+    }
+    if (!d) {
+      v.innerHTML = modeNotice2() + (modes.error ? "" : "Loading squad\u2026");
+      return;
+    }
+    if (isClosed()) {
+      v.innerHTML = modeNotice2() + "<h2>".concat(esc(d.team || "Public league"), "</h2><p>Teams are locked.</p>").concat(d.ids.length ? pitch2(null, { roster: d.ids, captain: d.cap }) : "You didn\u2019t enter a squad.").concat(modeAccount());
+      return;
+    }
+    const full = d.ids.length === 6, valid = full && !!d.cap && !!d.team.trim();
+    v.innerHTML = modeNotice2() + '<div class="arena"><div>\n  <div class="split"><h2>My public squad</h2><b>'.concat(d.ids.length, ' / 6</b></div>\n  <input id="openName" maxlength="32" aria-label="Public team name" placeholder="Team name" value="').concat(esc(d.team), '">\n  <p class="small">One goalkeeper \xB7 Up to two per club \xB7 Tap a shirt to select your captain (\xD72).</p>\n  <button class="jumpPool" data-mode="pool">Choose players \u2193</button>\n  ').concat(pitch2(null, { roster: d.ids, captain: d.cap, edit: true }), '\n  <div class="split"><span class="small">').concat(!full ? 6 - d.ids.length + " spots left" : !d.cap ? "Choose a captain" : "Captain \xB7 " + pname(d.cap), '</span><button class="go" data-mode="save" id="saveOpen" ').concat(!valid || modes.busy ? "disabled" : "", '>Save squad</button></div>\n  <div class="small mute" id="saveNote"></div>\n  ').concat(d.ids.map((id) => '<div class="poolRow"><b>'.concat(pname(id)).concat(id === d.cap ? " \xB7 C" : "", '</b><button class="sm" data-openpick="').concat(id, '">Remove</button></div>')).join(""), "\n  ").concat(modeAccount(), '</div><div><div class="poolHeader"><div class="split" style="margin-bottom:10px"><h2>Player pool</h2><button class="sm returnSquad" data-mode="review">Squad \xB7 ').concat(d.ids.length, '/6 \u2191</button></div>\n  <div class="row"><input type="search" id="openFilter" aria-label="Search players" placeholder="Search players" value="').concat(esc(modes.filter), '"><select id="openClub" aria-label="Club or keeper"><option value="">All clubs</option><option value="GK">Goalkeepers</option>').concat(Object.keys(TEAMS).map((k) => '<option value="'.concat(k, '">').concat(TEAMS[k].name, "</option>")).join(""), '</select></div>\n  </div><div class="pool" id="openPool">').concat(playerPool2(), "</div></div></div>");
+    $("openClub").value = modes.club;
+    $("openClub").onchange = (e) => {
+      modes.club = e.target.value;
+      $("openPool").innerHTML = playerPool2();
+    };
+    $("openFilter").oninput = (e) => {
+      modes.filter = e.target.value;
+      $("openPool").innerHTML = playerPool2();
+    };
+    $("openName").oninput = (e) => {
+      d.team = e.target.value;
+      modes.message = "";
+      $("saveOpen").disabled = !full || !d.cap || !d.team.trim();
+      saveNote2();
+    };
+    saveNote2();
+  }, saveNote2 = function() {
+    const d = modes.edit, m = modes.board.mine;
+    $("saveNote").textContent = m && m.team === d.team.trim() && m.captain === d.cap && m.roster.join() === d.ids.join() ? "Saved" : !d.team.trim() ? "Enter a team name." : d.ids.length < 6 ? "Select six players from the pool." : !d.cap ? "Tap a shirt to choose your captain." : "Unsaved changes";
+  }, roomRoster2 = function(r, slot) {
+    return r.picks.filter((_, i) => r.turns[i] === slot);
+  }, roomChoices2 = function(r) {
+    const mine = roomRoster2(r, r.me), keeper = (id) => r.keepers.includes(id), has = mine.some(keeper);
+    return PIDS.filter((id) => !r.picks.includes(id) && (keeper(id) ? !has : has || mine.length < 5) && PLAYERS[id].name.toLowerCase().includes(modes.query.toLowerCase())).map((id) => '<div class="poolRow"><span>'.concat(pname(id), " \xB7 ").concat(PLAYERS[id].team).concat(keeper(id) ? " \xB7 GK" : "", '</span><button class="sm go" data-roompick="').concat(id, '">Draft</button></div>')).join("") || "No eligible players match.";
+  }, rRooms2 = function() {
+    var _a;
+    const v = $("v-rooms"), r = modes.room;
+    if (!S.me) {
+      v.innerHTML = signInCard2("Private draft");
+      return;
+    }
+    if (!r) {
+      const max = Math.min(MAXM, ((_a = S.meta) == null ? void 0 : _a.keepers.length) || 0);
+      v.innerHTML = modeNotice2() + '<h2>Private draft</h2>\n    <p>Invite friends to a six-round snake draft. Each player belongs to one team per room. Each team needs one goalkeeper.</p>\n    <p class="mute">2\u2013'.concat(max, " managers per room \xB7 90 seconds per pick \xB7 Random eligible pick on timeout</p>\n    ").concat(modes.rooms.length ? '<h3>Your rooms</h3><div class="row" style="margin:12px 0 24px">'.concat(modes.rooms.map((t) => '<button data-enter="'.concat(esc(t.code), '">').concat(esc(t.title), " \xB7 ").concat(esc(t.code), "</button>")).join(""), "</div>") : "", "\n    ").concat(locked() ? "Teams are locked." : '<div class="grid2">\n    <form id="createRoom" class="box roomForm"><h3>Create a room</h3><label>Room name<input name="titleInput" required maxlength="40" placeholder="Sunday five-a-side"></label><label>Your team<input name="teamInput" maxlength="32" required></label><button class="go">Create room</button></form>\n    <form id="joinRoom" class="box roomForm"><h3>Join friends</h3><label>Invite code<input name="inviteInput" required maxlength="16" autocapitalize="characters"></label><label>Your team<input name="teamInput" maxlength="32" required></label><button>Join room</button></form></div>', '\n    <p><a class="legacyLink" href="#league">Original commissioner draft \u2192</a></p>').concat(modeAccount());
+      return;
+    }
+    const n = r.picks.length, slot = r.turns[n], mine = slot === r.me, pp = playerPoints2(), my = roomRoster2(r, r.me);
+    const rows = r.names.map((team, i) => {
+      const roster = roomRoster2(r, i + 1), captain = r.captains[i + 1];
+      return { team, mine: r.me === i + 1, roster, captain, total: roster.reduce((a, id) => a + pp[id].total * (id === captain ? 2 : 1), 0) };
+    }).sort((a, b) => b.total - a.total);
+    rows.forEach((row, i) => row.pos = i && rows[i - 1].total === row.total ? rows[i - 1].pos : i + 1);
+    const next = r.turns.indexOf(r.me, n);
+    v.innerHTML = modeNotice2() + '<div class="split"><h2>'.concat(esc(r.title), '</h2><button class="sm" data-mode="back">All rooms</button></div>\n  ').concat(!r.turns.length ? '<div class="box"><div class="row">Invite code <b>'.concat(esc(r.code), '</b><button class="sm" data-mode="copy">Copy code</button></div><p>').concat(r.names.length, " joined \xB7 Six rounds \xB7 90 seconds per turn</p>\n  ").concat(r.closed ? "Teams locked" : r.me !== 1 ? "Waiting for the host" : r.names.length < 2 ? "Invite at least one friend to start." : '<button class="go" data-mode="start">Start draft</button>', "</div>") : '<div class="clockon'.concat(mine && !r.closed ? " mine" : "", '"><div><small>').concat(n, " / ").concat(r.turns.length, " picks</small><br><strong>").concat(r.closed ? "Teams locked" : !slot ? "Draft complete" : mine ? "You're on the clock" : "On the clock \xB7 " + esc(r.names[slot - 1]), '</strong></div><strong id="roomTime"></strong>\n  ').concat(next >= 0 && !r.closed ? '<div class="draftInfo">Your pick \xB7 '.concat(next + 1).concat(r.turns[next + 1] === r.me ? " & " + (next + 2) : "", " \xB7 ").concat(next === n ? "Now" : next - n + " ahead", "</div>") : "", "</div>"), '\n  <div class="arena"><div><h3>Room standings</h3>').concat(entryList2(rows, r.closed), "\n  ").concat(my.length ? '<h3 style="margin-top:20px">Your captain</h3><div class="row">'.concat(my.map((id) => '<button class="sm '.concat(id === r.captains[r.me] ? "go" : "", '" data-roomcap="').concat(id, '" ').concat(r.closed ? "disabled" : "", ">").concat(pname(id)).concat(id === r.captains[r.me] ? " \xD72" : "", "</button>")).join(""), "</div>") : "", "</div>\n  <div>").concat(mine && !r.closed ? '<h3>Eligible players</h3><input id="roomSearch" aria-label="Search eligible players" placeholder="Search players" value="'.concat(esc(modes.query), '"><div class="pool" id="roomPool">').concat(roomChoices2(r), "</div>") : r.turns.length ? "<h3>Draft order</h3>".concat(r.turns.map((s, i) => '<div class="poolRow small"><span>'.concat(i + 1, " \xB7 ").concat(esc(r.names[s - 1]), "</span><b>").concat(r.picks[i] ? pname(r.picks[i]) : i === n && !r.closed ? "On the clock" : "\u2014", "</b></div>")).join("")) : "", "</div></div>");
+    if ($("roomSearch")) $("roomSearch").oninput = (e) => {
+      modes.query = e.target.value;
+      $("roomPool").innerHTML = roomChoices2(r);
+    };
+    roomClock2();
+  }, roomClock2 = function() {
+    const r = modes.room;
+    if ((r == null ? void 0 : r.due) && !r.closed && $("roomTime")) $("roomTime").textContent = fmt(Math.max(0, Math.ceil((Date.parse(r.due) - Date.now()) / 1e3)));
+  }, mcNow2 = function() {
+    var _a;
+    const live = (_a = S.stats[MC.mid]) == null ? void 0 : _a.live;
+    if (!live || !$("matchClock")) return;
+    $("matchClock").textContent = mcTime(live.elapsed + (live.since ? Math.max(0, (Date.now() - Date.parse(live.since)) / 1e3) : 0));
+  }, mcStatus2 = function() {
+    const el = $("mcNetwork");
+    if (!el) return;
+    const age = Math.floor((Date.now() - lastSync) / 1e3);
+    const late = navigator.onLine === false || syncFailed || !lastSync || age >= 30;
+    el.textContent = MC.busy ? "Saving\u2026" : late ? "Connection uncertain \xB7 Check feed" : (rtOk ? "Live updates" : "Refresh every 15s") + " \xB7 Synced " + age + "s ago";
+    el.className = late ? "queueReason" : "mute";
+  }, mcCompose2 = function(st) {
+    const d = MC.draft;
+    const opts = Object.fromEntries(mcRoster(d.club).map((id) => [id, PLAYERS[id].name]));
+    const others = __spreadValues({}, opts);
+    delete others[d.player];
+    const outdated = d.rev !== st.live.rev;
+    return '<div class="mcEdit"><h3>'.concat(d.index == null ? "Record event" : "Correct event", " \xB7 ").concat(TEAMS[d.club].name, "</h3>\n  ").concat(outdated ? '<div class="mcAlert">The match changed. Cancel and review the feed first.</div>' : "", '\n  <label>Event<select id="mcKind">').concat(mcOpts(mcKinds, d.kind), "</select></label>\n  ").concat(d.kind === "own" ? "<p>Score for " + TEAMS[d.club].name + ". No player points.</p>" : "<label>".concat(d.kind === "g" ? "Scorer" : "Player", '<select id="mcPlayer">').concat(mcOpts(opts, d.player), "</select></label>"), "\n  ").concat(d.kind === "g" ? '<label>Assist<select id="mcAssist"><option value="">No assist</option>'.concat(mcOpts(others, d.assist), "</select></label>") : "", '\n  <div class="mcControl">').concat(mcButton("cancel", "Cancel")).concat(outdated ? "" : mcButton("post", d.index == null ? "Post " + mcKinds[d.kind].toLowerCase() : "Save correction", "go"), "</div>\n  ").concat(d.index != null && !outdated ? mcButton("remove", "Remove event", "mcLink") : "", "</div>");
+  }, mcFeed2 = function(st, can) {
+    var _a;
+    const log = MC.air ? st.live.log.slice(-3) : st.live.log;
+    const own = (_a = modes.board) == null ? void 0 : _a.mine;
+    return '<div><div class="split"><h3>Match feed</h3>'.concat(can && log.length ? mcButton("undo", "Undo last", "mcUndo") : "", "</div>\n  ").concat(!log.length ? '<p class="mute">No events recorded.</p>' : log.map((e, i) => {
+      const val = { g: 5, y: -1, r: -3, own: 0 }[e.kind];
+      const tag = e.kind === "g" ? "Goal" : e.kind === "own" ? "Own goal" : e.kind === "y" ? "Yellow card" : "Red card";
+      const gained = (id) => {
+        var _a2;
+        return ((_a2 = own == null ? void 0 : own.roster) == null ? void 0 : _a2.includes(id)) ? own.captain === id ? 2 : 1 : 0;
+      };
+      const boost = gained(e.player) * val + gained(e.assist) * 3;
+      return '<div class="mcFeed"><time>'.concat(mcTime(e.seconds), "</time><div>\n    <b>").concat(e.player ? pname(e.player) : TEAMS[e.club].name, '</b>\n    <div class="small">').concat(tdot(e.club)).concat(tag).concat(val ? " \xB7 " + (val > 0 ? "+" : "") + val + " pts" : "", "</div>\n    ").concat(e.assist ? '<div class="small mute">Assist \xB7 '.concat(pname(e.assist), " +3</div>") : "", "\n    ").concat(boost && !MC.air ? '<span class="pill cap">Your squad '.concat(boost > 0 ? "+" : "").concat(boost, "</span>") : "", "</div>\n    ").concat(can ? '<button class="mcLink" data-mcedit="'.concat(i, '">Edit</button>') : "", "</div>");
+    }).reverse().join(""), "</div>");
+  }, mcStaff2 = function(st, m) {
+    const l = st.live;
+    if (st.done) return "<div><h3>Confirmed result</h3><p>Match bonuses included.</p>".concat(mcButton("reopen", "Reopen for correction"), "</div>");
+    if (MC.review) return '<div class="mcEdit"><h3>Confirm full time</h3>\n    <p>Check the feed and confirm the score with the referee or tournament lead. Team bonuses will be applied.</p>\n    '.concat(m.po && st.hs === st.as ? '<label>Shootout winner<select id="mcWinner"><option value="">Choose winner</option>'.concat(mcOpts({ h: TEAMS[st.h].name, a: TEAMS[st.a].name }, MC.winner), '</select></label><p class="small">Shootout goals do not count.</p>') : "", '\n    <div class="mcControl">').concat(mcButton("cancel", "Back")).concat(mcButton("final", "Confirm final", "go"), "</div></div>");
+    if (MC.draft) return mcCompose2(st);
+    const club = MC.club, ids = mcRoster(club);
+    return '<div>\n  <div class="mcControl">'.concat(l.since ? mcButton("pause", "Pause clock") : mcButton("resume", "Resume clock", "go"), "\n  ").concat(!l.since && l.half === 1 ? mcButton("second", "Start 2nd half") : "").concat(mcButton("review", "Full time"), '</div>\n  <div class="mcTabs">').concat([st.h, st.a].map((t) => '<button data-mcclub="'.concat(t, '" aria-pressed="').concat(t === club, '">').concat(tdot(t)).concat(TEAMS[t].name, "</button>")).join(""), '</div>\n  <div class="mcTabs">').concat(["g", "y", "r"].map((k) => '<button data-mckind="'.concat(k, '" aria-pressed="').concat(MC.kind === k, '">').concat(k === "g" ? "" : '<span class="mcCard '.concat(k === "r" ? "red" : "", '"></span>')).concat(mcKinds[k], "</button>")).join(""), '</div>\n  <div class="split"><b>').concat(MC.kind === "g" ? "Choose scorer" : "Choose player", "</b>").concat(MC.kind === "g" ? mcButton("own", "Own goal", "mcUndo") : "", "</div>\n  ").concat(ids.map((id) => {
+      var _a;
+      return '<button class="mcPlayer" data-mcplayer="'.concat(id, '"><span>').concat(pname(id)).concat(isGK(id) ? ' <small class="mute">GK</small>' : "", "</span><span>").concat(((_a = st.ev[id]) == null ? void 0 : _a[MC.kind]) ? '<small class="rowTotal">'.concat(st.ev[id][MC.kind], " recorded</small>") : "", "+ ").concat(mcKinds[MC.kind], "</span></button>");
+    }).join(""), "</div>");
+  }, rCentre2 = function() {
+    const m = MATCHES.find((x) => x.id === MC.mid) || mcActive()[0] || MATCHES.find((x) => {
+      var _a;
+      return !((_a = S.stats[x.id]) == null ? void 0 : _a.done);
+    }) || MATCHES[0];
+    const st = S.stats[m.id], l = st == null ? void 0 : st.live, staff = canScore() && !MC.air, can = staff && !(st == null ? void 0 : st.done);
+    if (S.live || l) MC.mid = m.id;
+    const pair = dxPair2(m.id);
+    const h = m.h || (st == null ? void 0 : st.h) || MC.home || pair[0], a = m.a || (st == null ? void 0 : st.a) || MC.away || pair[1];
+    if (![h, a].includes(MC.club)) MC.club = h;
+    const label = (st == null ? void 0 : st.done) ? "Full time" : !l ? "Scheduled" : (l.half === 1 ? "1st half" : "2nd half") + (l.since ? "" : " \xB7 Paused");
+    const full = (st == null ? void 0 : st.done) || l;
+    const opts = Object.fromEntries(MATCHES.map((x) => {
+      const t = S.stats[x.id];
+      return [x.id, x.label + " \xB7 " + (x.h || (t == null ? void 0 : t.h) || "TBD") + " v " + (x.a || (t == null ? void 0 : t.a) || "TBD") + " \xB7 " + ((t == null ? void 0 : t.done) ? "FT" : (t == null ? void 0 : t.live) ? "Live" : x.time)];
+    }));
+    const table = modes.board;
+    const last = l == null ? void 0 : l.log[l.log.length - 1];
+    const latest = last && can && !MC.draft && !MC.review ? '<div class="split small"><span>Last \xB7 '.concat(mcKinds[last.kind], " \xB7 ").concat(last.player ? pname(last.player) : TEAMS[last.club].name, '</span><button class="mcUndo" data-mcedit="').concat(l.log.length - 1, '">Edit</button></div>') : "";
+    const leaders = "<div><h3>Public leaders</h3>".concat((table == null ? void 0 : table.closed) && table.rows.length ? entryList2(table.rows.slice(0, 5), true) : '<p class="mute">Standings appear after lineups lock.</p>', '<p class="small mute">').concat(mcActive().length ? "Provisional points \xB7 Team bonuses at full time" : "Confirmed match points", "</p></div>");
+    $("v-centre").innerHTML = '<div class="mc">\n    <div class="mcTop"><h2>'.concat(MC.air ? "RSN \xB7 Winter Classic" : "Live Match Centre", "</h2>\n    ").concat(mcButton("air", MC.air ? "Exit TV view" : "TV view", "mcLink"), "\n    ").concat(MC.air ? "" : '<select id="mcMatch" aria-label="Match">'.concat(mcOpts(opts, m.id), "</select>"), '</div>\n    <div class="mcPinned"><div class="mcScore">\n    <div class="mcMeta">').concat((l == null ? void 0 : l.since) ? '<span class="mcLamp"></span>' : "").concat(m.label, " \xB7 ").concat(label, " ").concat(l ? '<time id="matchClock"></time>' : m.time, '</div>\n    <div class="mcClubs"><span>').concat(clubMark2(h, "scoreCrest")).concat(h ? TEAMS[h].name : esc(m.ph), '</span><b class="mcScoreline">').concat(full ? st.hs + " \u2013 " + st.as : "vs", "</b><span>").concat(clubMark2(a, "scoreCrest")).concat(a ? TEAMS[a].name : esc(m.pa), "</span></div>\n    ").concat((st == null ? void 0 : st.so) ? '<div class="mcMeta">'.concat(TEAMS[st.so === "h" ? h : a].name, " won on penalties</div>") : "", '</div>\n    <div class="mcSync"><span id="mcNetwork"></span>').concat(!MC.air ? mcButton("sync", "Refresh", "mcUndo") : "", "</div>\n    ").concat(MC.warning ? '<div class="mcAlert" role="alert">'.concat(esc(MC.warning), "</div>") : "", "\n    ").concat(MC.note && !MC.air ? '<div class="split small" role="status">'.concat(esc(MC.note)).concat(can && (l == null ? void 0 : l.log.length) && !MC.draft ? mcButton("undo", "Undo last", "mcUndo") : "", "</div>") : "", "</div>\n    ").concat(latest, "\n    ").concat(!l ? '<div class="box">\n    '.concat(st ? st.done ? "Result confirmed at the commissioner desk." : "A manual result already exists. Continue at the commissioner desk." : staff ? "<h3>Ready for kickoff?</h3>\n      ".concat(m.po ? '<div class="mcControl"><select id="mcHome" aria-label="Home club"><option value="">Home club</option>'.concat(mcOpts(Object.fromEntries(Object.keys(TEAMS).map((t) => [t, TEAMS[t].name])), h), '</select><select id="mcAway" aria-label="Away club"><option value="">Away club</option>').concat(mcOpts(Object.fromEntries(Object.keys(TEAMS).map((t) => [t, TEAMS[t].name])), a), "</select></div>") : "", "\n      <p>Goals, assists and cards update provisional points. Confirm the final score to award team bonuses.</p>").concat(mcButton("start", "Start match", "go")) : "Waiting for kickoff. The live score and match events will appear here.", "</div>") : '<div class="mcColumns">'.concat(staff ? mcStaff2(st, m) : mcFeed2(st, false)).concat(staff ? mcFeed2(st, can) : leaders, "</div>"), "\n    ").concat(!MC.air ? '<div class="mcFlex dxSection"><a class="play" href="#matchday">Matchday</a>'.concat(dxBtn("matchvote", "Fan vote", "sm"), '<a href="#zone" class="legacyLink">RedZone</a></div>') : "", "\n    ").concat(!MC.air ? '<p><a class="mcLiveLink" href="#admin">'.concat(S.admin ? "Admin desk" : canScore() ? "Helper access \xB7 End session" : "Admin \xB7 Staff sign-in", "</a></p>") : "", "\n  </div>");
+    mcNow2();
+    mcStatus2();
+  }, mcReset2 = function() {
+    Object.assign(MC, { draft: null, note: "", warning: "", review: false, winner: "", kind: "g", club: "", home: "", away: "" });
+  }, mcUpdate2 = function(top = false) {
+    if (cur2() !== "centre") return;
+    rCentre2();
+    if (top) $("v-centre").scrollIntoView();
+  }, parseResult2 = function(r) {
+    return { h: r.home, a: r.away, hs: r.home_score, as: r.away_score, so: r.shootout, ev: r.events || {}, done: r.done, live: r.live };
+  }, dxScore2 = function(m) {
+    const s = S.stats[m.id], ready = (s == null ? void 0 : s.done) || (s == null ? void 0 : s.live);
+    return '<div class="dxBar"><span>'.concat(m.label, " \xB7 ").concat((s == null ? void 0 : s.done) ? "Full time" : (s == null ? void 0 : s.live) ? s.live.since ? "Live" : "Paused" : m.time, '</span><time data-dxclock="').concat(m.id, '">').concat(dxClock(s == null ? void 0 : s.live), '</time></div>\n  <div class="dxScore"><span>').concat(clubMark2((s == null ? void 0 : s.h) || m.h, "scoreCrest")).concat(esc(dxClub((s == null ? void 0 : s.h) || m.h)), "</span><strong>").concat(ready ? s.hs + "\u2013" + s.as : "v", "</strong><span>").concat(clubMark2((s == null ? void 0 : s.a) || m.a, "scoreCrest")).concat(esc(dxClub((s == null ? void 0 : s.a) || m.a)), "</span></div>");
+  }, dxEvents2 = function() {
+    var _a;
+    const all = [];
+    for (const m of MATCHES) {
+      const l = (_a = S.stats[m.id]) == null ? void 0 : _a.live;
+      if (!l) continue;
+      l.log.forEach((e, i) => all.push(__spreadProps(__spreadValues({}, e), { mid: m.id, key: e.eid || m.id + "-" + i + "-" + e.seconds })));
+    }
+    return all;
+  }, dxReact2 = function() {
+    var _a;
+    const entries = dxEvents2(), prev = DX.seen;
+    DX.seen = new Set(entries.map((e) => e.key));
+    if (!prev) return;
+    const added = entries.filter((e) => !prev.has(e.key) && (!e.recorded || Date.now() - Date.parse(e.recorded) < 9e4));
+    const goal = added.filter((e) => ["g", "own"].includes(e.kind)).pop();
+    if (goal) {
+      DX.flash = { goal, until: Date.now() + 8500 };
+      if (cur2() === "overlay") rOverlay2();
+    }
+    const mine = DX.info.mine || ((_a = modes.board) == null ? void 0 : _a.mine);
+    if (!(mine == null ? void 0 : mine.roster) || !locked() || MC.air || ["zone", "overlay"].includes(cur2())) return;
+    const texts = [];
+    for (const e of added) {
+      for (const id of [e.player, e.assist]) {
+        if (!id || !mine.roster.includes(id)) continue;
+        const cap = mine.captain === id, k = id === e.assist ? "a" : e.kind, v = PTS[k] * (cap ? 2 : 1);
+        texts.push((cap ? "Captain \xB7 " : "") + pname(id) + " \xB7 " + (k === "a" ? "Assist" : mcKinds[k]) + " " + (v > 0 ? "+" : "") + v + " pts");
+      }
+    }
+    if (texts.length) {
+      $("dxToast").innerHTML = '<div class="dxGoal">'.concat(texts.join("<br>"), "</div>");
+      clearTimeout(DX.toast);
+      DX.toast = setTimeout(() => $("dxToast").textContent = "", 6500);
+    }
+  }, dxGroup2 = function() {
+    const rows = Object.keys(TEAMS).map((t) => ({ t, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, gd: 0 }));
+    let count = 0;
+    for (const m of MATCHES.filter((m2) => !m2.po)) {
+      const s = S.stats[m.id];
+      if (!(s == null ? void 0 : s.done)) continue;
+      count++;
+      for (const home of [true, false]) {
+        const row = rows.find((x) => x.t === (home ? m.h : m.a)), gf = home ? s.hs : s.as, ga = home ? s.as : s.hs;
+        row.gf += gf;
+        row.ga += ga;
+        row.gd += gf - ga;
+        if (gf > ga) {
+          row.w++;
+          row.pts += 3;
+        } else if (gf === ga) {
+          row.d++;
+          row.pts++;
+        } else row.l++;
+      }
+    }
+    const diff = (a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf;
+    const official = DX.info.seeds;
+    rows.sort((a, b) => diff(a, b) || (official ? official.indexOf(a.t) - official.indexOf(b.t) : 0));
+    rows.forEach((x, i) => {
+      x.tied = rows.filter((y) => !diff(x, y)).length > 1;
+      x.seed = count === 6 && (!x.tied || official) ? i + 1 : null;
+    });
+    return { rows, count, seeds: rows.map((x) => x.seed ? x.t : null) };
+  }, dxWinner2 = function(id) {
+    const s = S.stats[id];
+    if (!(s == null ? void 0 : s.done)) return null;
+    return s.hs === s.as ? s.so === "h" ? s.h : s.so === "a" ? s.a : null : s.hs > s.as ? s.h : s.a;
+  }, dxPair2 = function(id) {
+    const x = dxGroup2().seeds;
+    return { P1: [x[3], x[4]], P2: [x[2], x[5]], S1: [x[0], dxWinner2("P1")], S2: [x[1], dxWinner2("P2")], F1: [dxWinner2("S1"), dxWinner2("S2")] }[id] || [];
+  }, dxBracket2 = function() {
+    const { rows, count } = dxGroup2();
+    const tie = count === 6 && rows.some((x) => x.tied);
+    const fixture = (id) => {
+      const m = MATCHES.find((m2) => m2.id === id), s = S.stats[id], pair = dxPair2(id), victor = dxWinner2(id);
+      const mismatch = s && [s.h, s.a].some((t) => pair.every(Boolean) && !pair.includes(t));
+      return '<div class="dxTie"><div class="dxMini">'.concat(m.label, " \xB7 ").concat((s == null ? void 0 : s.done) ? "FT" : (s == null ? void 0 : s.live) ? "Live" : m.time, "</div>").concat([(s == null ? void 0 : s.h) || pair[0], (s == null ? void 0 : s.a) || pair[1]].map((t, i) => '<div class="dxBar"><span>'.concat(t === victor && t ? "\u2713 " : "").concat(t ? dxClub(t) : i ? m.pa : m.ph, "</span><b>").concat((s == null ? void 0 : s.done) || (s == null ? void 0 : s.live) ? i ? s.as : s.hs : "\u2013", "</b></div>")).join("")).concat((s == null ? void 0 : s.so) ? "Won on penalties" : "").concat(mismatch ? '<div class="queueReason">Check clubs against corrected results.</div>' : "", "</div>");
+    };
+    return "<h3>Group standings \xB7 ".concat(count, '/6 final</h3><div class="dxMini">Win 3 \xB7 Draw 1 \xB7 Goal difference, then goals scored</div>\n  <table><thead><tr><th>Seed</th><th>Club</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>GF</th><th>Pts</th></tr></thead><tbody>\n  ').concat(rows.map((x) => "<tr><td>".concat(x.seed || "\u2013", "</td><td>").concat(tdot(x.t)).concat(dxClub(x.t), "</td><td>").concat(x.w, "</td><td>").concat(x.d, "</td><td>").concat(x.l, "</td><td>").concat(x.gd, "</td><td>").concat(x.gf, "</td><td><b>").concat(x.pts, "</b></td></tr>")).join(""), "</tbody></table>\n  ").concat(tie ? "<p>".concat(DX.info.seeds ? "Exact ties resolved by staff." : "Exact ties awaiting official seeds.", "</p>\n  ").concat(S.admin ? '<div class="grid2">'.concat(rows.map((x, i) => {
+      var _a;
+      return x.tied ? "<label>Seed ".concat(i + 1, '<select data-seed="').concat(i, '">').concat(mcOpts(Object.fromEntries(rows.filter((y) => y.gd === x.gd && y.pts === x.pts && y.gf === x.gf).map((y) => [y.t, dxClub(y.t)])), ((_a = DX.ties) == null ? void 0 : _a[i]) || x.t), "</select></label>") : "";
+    }).join(""), "</div>").concat(dxBtn("seeds", "Confirm tied seeds", "go")) : "") : "", '\n  <div class="dxBracket"><div>').concat(fixture("P1")).concat(fixture("P2"), "</div><div>").concat(fixture("S1")).concat(fixture("S2"), "</div><div>").concat(fixture("F1")).concat(dxWinner2("F1") ? "<h3>Champion \xB7 ".concat(dxClub(dxWinner2("F1")), "</h3>") : "", "</div></div>");
+  }, dxProfile2 = function() {
+    var _a;
+    const p = DX.pid, pp = playerPoints2()[p], team = PLAYERS[p].team;
+    const options = Object.fromEntries(PIDS.filter((id) => !DX.profileClub || PLAYERS[id].team === DX.profileClub).map((id) => [id, PLAYERS[id].name]));
+    const ownership = DX.info.entries ? Math.round(100 * (((_a = DX.info.owners) == null ? void 0 : _a[p]) || 0) / DX.info.entries) + "% of public squads" : DX.info.entries === 0 ? "No squads entered" : "Ownership hidden until lock";
+    return '<div class="dxGrid"><div><label>Club<select id="dxClub">'.concat(mcOpts(__spreadValues({ "": "All clubs" }, Object.fromEntries(Object.keys(TEAMS).map((t) => [t, dxClub(t)]))), DX.profileClub), '</select></label>\n  <label>Player<select id="dxPlayer">').concat(mcOpts(options, p), '</select></label>\n  <div class="dxHero">').concat(tdot(team)).concat(dxClub(team)).concat(isGK(p) ? " \xB7 Goalkeeper" : "", "<h2>").concat(pname(p), '</h2>\n  <div class="dxBar"><b>').concat(pp.total, " pts</b><span>").concat(pp.g, " goals \xB7 ").concat(pp.a, ' assists</span></div><p class="mute">').concat(ownership, "</p></div></div>\n  <div><h3>Match history</h3>\n  ").concat(pp.lines.map((line) => {
+      const m = MATCHES.find((x) => x.label === line.m), s = S.stats[m.id], e = s.ev[p] || {};
+      return dxLine("<b>".concat(m.label, " \xB7 vs ").concat(dxClub(s.h === team ? s.a : s.h), '</b><br><span class="small mute">').concat(s.done ? "FT" : "Live", " \xB7 ").concat(e.g || 0, " G \xB7 ").concat(e.a || 0, " A \xB7 ").concat(e.y || 0, " yellow \xB7 ").concat(e.r || 0, " red</span>"), line.pts + " pts");
+    }).join("") || "<p>No matches recorded yet.</p>", '\n  <p class="dxMini">Base points before captain multipliers. Live stats are provisional.</p></div></div>');
+  }, dxVote2 = function() {
+    var _a, _b;
+    const m = dxMatch(), s = S.stats[m.id], votes = ((_a = DX.info.votes) == null ? void 0 : _a[m.id]) || {}, current = (_b = DX.info.myVotes) == null ? void 0 : _b[m.id], sum = Object.values(votes).reduce((a, b) => a + b, 0);
+    const ids = s ? PIDS.filter((p) => [s.h, s.a].includes(PLAYERS[p].team)) : [];
+    const top = ids.filter((p) => votes[p]).sort((a, b) => votes[b] - votes[a]);
+    return '<div class="dxGrid"><div>'.concat(dxSelect(), '<div class="dxHero">').concat(dxScore2(m), '</div>\n  <h3 class="dxSection">Player of the Match</h3>\n  ').concat((s == null ? void 0 : s.live) && !s.done ? S.me ? '<label>Choose a player<select id="dxBallot"><option value="">Select player</option>'.concat(mcOpts(Object.fromEntries(ids.map((id) => [id, PLAYERS[id].name + " \xB7 " + PLAYERS[id].team])), DX.ballot || current), "</select></label>\n  ").concat(dxBtn("vote", current ? "Update vote" : "Cast vote", "go"), " ").concat(current ? "Your vote \xB7 " + pname(current) : "") : signInCard2("Sign in to vote") : (s == null ? void 0 : s.done) ? "Voting closed at full time." : "Voting opens at live kickoff.", '\n  <p class="dxMini">One vote per account per match. Voting never changes points.</p></div><div><h3>').concat((s == null ? void 0 : s.done) ? "Final vote" : "Fan vote", " \xB7 ").concat(sum, "</h3>\n  ").concat(top.map((p) => dxLine("".concat(pname(p), '<div class="dxMeter"><div style="width:').concat(100 * votes[p] / sum, '%"></div></div>'), votes[p] + " \xB7 " + Math.round(votes[p] * 100 / sum) + "%")).join("") || "No votes yet.", "</div></div>");
+  }, dxAwards2 = function() {
+    var _a, _b;
+    const pp = playerPoints2(), b = modes.board;
+    const awards = [["Golden Boot", "g", "goals"], ["Playmaker", "a", "assists"], ["Fantasy MVP", "total", "pts"]].map(([title, k, unit]) => {
+      const max = Math.max(...PIDS.map((p) => pp[p][k]));
+      return { title, names: max > 0 ? PIDS.filter((p) => pp[p][k] === max).map((p) => PLAYERS[p].name) : [], value: max + " " + unit };
+    });
+    awards.push({ title: "Public league", names: (b == null ? void 0 : b.closed) && ((_a = b.rows[0]) == null ? void 0 : _a.total) > 0 ? b.winners || [] : [], value: (((_b = b == null ? void 0 : b.rows[0]) == null ? void 0 : _b.total) || 0) + " pts" });
+    return awards;
+  }, dxHonours2 = function() {
+    return "<h3>".concat(dxFinal() ? "Tournament awards" : "Award race \xB7 provisional", '</h3><p class="dxMini">All 11 results must be confirmed for final awards. Equal leaders share honours.</p>\n  <div class="dxAwards">').concat(dxAwards2().map((a, i) => "<article><h3>".concat(a.title, "</h3><b>").concat(esc(a.names.join(", ") || "Awaiting scores"), "</b><p>").concat(a.value, "</p>").concat(a.names.length ? dxBtn("award-" + i, "Create story", "sm") : "", "</article>")).join(""), "</div>");
+  }, dxHighlights2 = function() {
+    var _a;
+    if (!S.admin) return "<p>Video markers are available to authorized match staff.</p>";
+    const m = dxMatch(), l = (_a = S.stats[m.id]) == null ? void 0 : _a.live, rows = dxMarkers2();
+    return '<div class="dxGrid"><div>'.concat(dxSelect(), '<h3>Recording sync</h3>\n   <p>Enter the video time in seconds at kickoff. Markers use the time the scorer posted each event, including breaks. Allow for entry delay.</p>\n   <label>Kickoff offset in seconds<input type="number" step="1" id="dxOffset" value="').concat(DX.offsets[m.id] || 0, '"></label>\n   <div class="dxMini">').concat((l == null ? void 0 : l.kickoff) ? "Kickoff \xB7 " + esc(new Date(l.kickoff).toLocaleTimeString()) : "No recording timestamp. Match clock only.", "</div>\n   ").concat(rows.length ? dxBtn("csv", "Download markers \xB7 CSV", "go") : "", "</div>\n   <div><h3>Video markers \xB7 ").concat(rows.length, '</h3><div id="dxMarks">').concat(dxMarkerList2(), "</div></div></div>");
+  }, dxMarkers2 = function() {
+    var _a;
+    const l = (_a = S.stats[dxMatch().id]) == null ? void 0 : _a.live;
+    return ((l == null ? void 0 : l.log) || []).map((e) => {
+      var _a2, _b;
+      const seconds = l.kickoff && e.recorded ? Math.round((Date.parse(e.recorded) - Date.parse(l.kickoff)) / 1e3) + (DX.offsets[dxMatch().id] || 0) : null;
+      const video = seconds == null ? "" : seconds < 0 ? "Before recording" : [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((x) => String(x).padStart(2, "0")).join(":");
+      return [video, mcTime(e.seconds), mcKinds[e.kind], dxClub(e.club), ((_a2 = PLAYERS[e.player]) == null ? void 0 : _a2.name) || "", ((_b = PLAYERS[e.assist]) == null ? void 0 : _b.name) || "", e.recorded || ""];
+    });
+  }, dxMarkerList2 = function() {
+    return dxMarkers2().map(([video, clock, event, club, p]) => dxLine("".concat(esc(p || club), " \xB7 ").concat(event, "<br><small>Match ").concat(clock, "</small>"), video || "\u2014")).join("") || "<p>No events yet.</p>";
+  }, dxSave2 = function(url, name) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }, dxCSV2 = function() {
+    if (!S.admin) return;
+    const fields = [["Video", "Match clock", "Event", "Club", "Player", "Assist", "Posted UTC"], ...dxMarkers2()];
+    const csv = fields.map((row) => row.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    dxSave2(url, "rsn-" + dxMatch().id + "-markers.csv");
+    setTimeout(() => URL.revokeObjectURL(url), 2e3);
+  }, dxStories2 = function() {
+    var _a;
+    const kind = DX.story, b = modes.board, awards = dxAwards2(), names = awards[DX.award].names;
+    const ready = kind === "Lineup" ? !!(b == null ? void 0 : b.mine) : kind === "Result" ? !!((_a = S.stats[dxMatch().id]) == null ? void 0 : _a.done) : !!names.length;
+    return '<div class="dxGrid"><div><h3>Story studio</h3>\n  <p>Save a vertical 1080 \xD7 1920 image for Instagram Stories.</p>\n  <label>Graphic<select id="dxStory">'.concat(mcOpts({ Lineup: "My public lineup", Result: "Final score", Award: "Award" }, kind), "</select></label>\n  ").concat(kind === "Result" ? dxSelect() : kind === "Award" ? '<label>Category<select id="dxAward">'.concat(mcOpts(Object.fromEntries(awards.map((a, i) => [i, a.title])), String(DX.award)), "</select></label>").concat(names.length > 1 ? '<label>Joint leader<select id="dxJoint">'.concat(mcOpts(Object.fromEntries(names.map((x, i) => [i, x])), String(DX.joint || 0)), "</select></label>") : "") : "", "\n  ").concat(ready ? dxBtn("png", "Download PNG", "go") : kind === "Result" ? "Choose a confirmed result." : kind === "Lineup" ? "Save a public squad first." : "No leader yet.", "\n  ").concat(kind === "Lineup" && ready && !b.closed ? "<p>Sharing this image will reveal your lineup before lock.</p>" : "", "</div>\n  <div>").concat(ready ? '<canvas class="dxStory" id="dxCanvas" width="1080" height="1920" aria-label="Instagram story preview"></canvas>' : "", "</div></div>");
+  }, dxDraw2 = function() {
+    const canvas = $("dxCanvas");
+    if (!canvas || cur2() !== "matchday") return;
+    const c = canvas.getContext("2d"), white = "#ffffff", red = "#e22435", ink = "#101013";
+    const rect = (x, y, w, h, color) => {
+      c.fillStyle = color;
+      c.fillRect(x, y, w, h);
+    };
+    function title(str, x, y, size, color = white, max = 910, align = "left") {
+      c.font = "900 " + size + "px Arial";
+      c.fillStyle = color;
+      c.textAlign = align;
+      c.fillText(str, x, y, max);
+    }
+    rect(0, 0, 1080, 1920, ink);
+    rect(0, 0, 40, 1920, red);
+    c.save();
+    c.translate(1040, 730);
+    c.rotate(-0.28);
+    for (let i = 0; i < 8; i++) rect(i * 85 - 510, -950, 48, 2200, "#1c1c21");
+    c.restore();
+    rect(0, 100, 1080, 148, red);
+    title("RSN  /  FANTASY SIX", 94, 196, 70);
+    title("EOPL  \xB7  WINTER CLASSIC", 94, 371, 50);
+    if (DX.story === "Lineup") {
+      const t = modes.board.mine;
+      title(t.team, 94, 552, 112);
+      t.roster.forEach((id, i) => {
+        const y = 710 + i * 145;
+        rect(94, y - 68, 12, 83, TEAMS[PLAYERS[id].team].c);
+        title(PLAYERS[id].team, 130, y, 40, "#d3d3da", 105);
+        title(PLAYERS[id].name, 260, y, 64, white, 610);
+        if (id === t.captain || isGK(id)) title((isGK(id) ? "GK" : "") + (id === t.captain ? " C" : ""), 1e3, y, 38, "#ffce50", 116, "right");
+      });
+      title("C  /  DOUBLE POINTS", 94, 1610, 44);
+    } else if (DX.story === "Result") {
+      const m = dxMatch(), s = S.stats[m.id];
+      title(m.label.toUpperCase() + "  /  FULL TIME", 94, 530, 56);
+      [s.h, s.a].forEach((t, i) => {
+        rect(94, 670 + i * 335, 910, 300, i ? "#28282d" : red);
+        title(dxClub(t), 130, 856 + i * 335, 87, white, 630);
+        title(i ? s.as : s.hs, 970, 875 + i * 335, 156, white, 170, "right");
+      });
+      if (s.so) title(dxClub(s.so === "h" ? s.h : s.a) + " win on penalties", 94, 1480, 62);
+    } else {
+      const a = dxAwards2()[DX.award];
+      title(dxFinal() ? "TOURNAMENT AWARD" : "PROVISIONAL LEADER", 94, 574, 46, "#ffcc61");
+      title(a.title, 94, 809, 139);
+      rect(94, 900, 910, 10, red);
+      title(a.names[DX.joint || 0] || a.names[0], 94, 1120, 104);
+      title((a.names.length > 1 ? "Joint leader \xB7 " : "") + a.value, 94, 1300, 78, "#ffcc61");
+    }
+    title("27 DEC 2026    /    CORNWALL, ON", 94, 1770, 48);
+    if (location.protocol === "file:") title("SIMULATED PREVIEW", 94, 1850, 35, "#ffb6bc");
+  }, dxTop2 = function() {
+    const b = modes.board;
+    return (b == null ? void 0 : b.closed) && b.rows.length ? b.rows.slice(0, 5).map((t) => dxLine('<b class="dxRank">'.concat(t.pos, "</b>") + esc(t.team) + dxMovement(t.movement), t.total + " pts")).join("") : "<p>Waiting for locked squads.</p>";
+  }, dxNext2 = function() {
+    return MATCHES.filter((m) => {
+      var _a, _b;
+      return !((_a = S.stats[m.id]) == null ? void 0 : _a.done) && !((_b = S.stats[m.id]) == null ? void 0 : _b.live);
+    }).slice(0, 5).map((m) => {
+      const [h, a] = m.po ? dxPair2(m.id) : [m.h, m.a];
+      return dxLine(esc((h ? dxClub(h) : m.ph) + " v " + (a ? dxClub(a) : m.pa)), m.time);
+    }).join("") || "All fixtures underway or complete.";
+  }, dxPlayersTop2 = function() {
+    const pp = playerPoints2();
+    return PIDS.slice().sort((a, b) => pp[b].total - pp[a].total).filter((id) => pp[id].lines.length).slice(0, 5).map((id) => dxLine(pname(id) + " \xB7 " + PLAYERS[id].team, pp[id].total + " pts")).join("") || "No stats yet.";
+  }, matchSide2 = function(t, label) {
+    return '<span class="sideStrip">'.concat(clubMark2(t)).concat(esc(t ? dxClub(t) : label || "TBD"), "</span>");
+  }, matchPanel2 = function(m) {
+    const s = S.stats[m.id], l = s == null ? void 0 : s.live, on = (l == null ? void 0 : l.since) && !s.done, ready = l || (s == null ? void 0 : s.done);
+    const clubs = m.po ? dxPair2(m.id) : [m.h, m.a];
+    return '<div class="dxHero matchPanel">\n    <div class="scoreTop"><span class="scoreStatus'.concat(on ? " live" : "", '">').concat(on ? '<span class="mcLamp"></span>' : "").concat((s == null ? void 0 : s.done) ? "Full time" : l ? on ? "Live" : "Paused" : "Upcoming", " \xB7 ").concat(m.label, "</span>\n    ").concat(l && !s.done ? '<time data-dxclock="'.concat(m.id, '">').concat(dxClock(l), "</time>") : "<span>".concat(m.time, " ET</span>"), '</div>\n    <div class="dxScore">').concat(matchSide2((s == null ? void 0 : s.h) || clubs[0], m.ph), "<strong>").concat(ready ? s.hs + " \u2013 " + s.as : "vs", "</strong>").concat(matchSide2((s == null ? void 0 : s.a) || clubs[1], m.pa), "</div>\n    ").concat((s == null ? void 0 : s.so) ? '<p class="small">'.concat(dxClub(s.so === "h" ? s.h : s.a), " won on penalties</p>") : "", '\n    <div class="matchActions"><a class="play" href="#centre" data-liveid="').concat(m.id, '">Match centre</a>').concat(dxBtn("tab-Fan vote", "Fan vote", "sm"), "</div>\n  </div>");
+  }, recentPlay2 = function(e) {
+    const card = ["y", "r"].includes(e.kind);
+    const badge = card ? '<i class="mcCard '.concat(e.kind === "r" ? "red" : "", '"></i>') : '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="m12 7 5 4-2 6H9l-2-6zM9 2h6l-3 4zM2 9l4 2-3 3zm20 0-4 2 3 3zM5 18l5 1-1 3zm14 0-5 1 1 3z"/></svg>';
+    const detail = e.assist ? "Assist \xB7 " + pname(e.assist) : dxClub(e.club);
+    return '<div class="dxRecent"><time>'.concat(mcTime(e.seconds), "</time>").concat(badge, "<span><b>").concat(e.player ? pname(e.player) : dxClub(e.club), "</b><small>").concat(detail, '</small></span><span class="kind">').concat(mcKinds[e.kind], "</span></div>");
+  }, dxToday2 = function() {
+    var _a, _b;
+    const m = mcActive()[0] || dxMatch(), s = S.stats[m.id], mine = (_a = modes.board) == null ? void 0 : _a.mine;
+    return '<div class="dxGrid"><div>\n  '.concat(matchPanel2(m), "\n  ").concat(mine ? '<a class="myResult" href="#squad"><span class="standing">'.concat(modes.board.closed ? "#" + mine.pos : "\u2713", '</span><span class="teamId"><small>My squad</small><b>').concat(esc(mine.team), "</b>").concat(dxMovement(mine.movement), '</span><span class="pointSum"><b>').concat(mine.total, '</b> pts</span><span class="arrow" aria-hidden="true">\u203A</span></a>') : "", '\n  <div class="dxSection"><div class="dxBar"><h3>Recent events</h3><a href="#centre" class="legacyLink" data-liveid="').concat(m.id, '">Full feed \u2192</a></div>').concat(((_b = s == null ? void 0 : s.live) == null ? void 0 : _b.log.slice(-3).reverse().map(recentPlay2).join("")) || '<p class="mute">No events yet.</p>', "</div>\n  </div><div><h3>Public leaders</h3>").concat(dxTop2(), '<div class="dxMini">Movement since the last scoring change \xB7 Live points are provisional</div><h3 class="dxSection">Coming up</h3>').concat(dxNext2(), "</div></div>");
+  }, dxBug2 = function() {
+    const m = mcActive()[0] || MATCHES.slice().reverse().find((m2) => {
+      var _a;
+      return (_a = S.stats[m2.id]) == null ? void 0 : _a.done;
+    }) || MATCHES[0], s = S.stats[m.id], live = s == null ? void 0 : s.live;
+    return '<div class="dxBug"><span class="dxBrand">RSN</span><span>'.concat(tdot((s == null ? void 0 : s.h) || m.h)).concat((s == null ? void 0 : s.h) || m.h, '</span><span class="dxNum">').concat((s == null ? void 0 : s.hs) || 0, " \u2013 ").concat((s == null ? void 0 : s.as) || 0, "</span><span>").concat(tdot((s == null ? void 0 : s.a) || m.a)).concat((s == null ? void 0 : s.a) || m.a, "</span>\n  ").concat((s == null ? void 0 : s.done) ? "<span>FT</span>" : live ? '<time data-dxclock="'.concat(m.id, '">').concat(dxClock(live), "</time><span>").concat(live.since ? "H" + live.half : "II", "</span>") : "<span>PRE</span>", "</div>");
+  }, dxGraphic2 = function() {
+    var _a;
+    const e = (_a = DX.flash) == null ? void 0 : _a.goal;
+    return e && DX.flash.until > Date.now() ? '<div class="dxGoal">'.concat(e.kind === "own" ? "OWN GOAL" : "GOAL", " \xB7 ").concat(e.player ? pname(e.player) : dxClub(e.club), " ").concat(mcTime(e.seconds), "</div>") : "";
+  }, rOverlay2 = function() {
+    var _a;
+    const el = $("v-overlay");
+    const markup = DX.failed && !S.live ? "" : dxBug2();
+    if (!el.querySelector("#dxOverlayBug")) el.innerHTML = '<div id="dxOverlayBug"></div><div id="dxFlash"></div>';
+    $("dxOverlayBug").innerHTML = markup;
+    const key = ((_a = DX.flash) == null ? void 0 : _a.until) || 0;
+    if ($("dxFlash").dataset.key !== String(key)) {
+      $("dxFlash").dataset.key = String(key);
+      $("dxFlash").innerHTML = dxGraphic2();
+    }
+  }, rZone2 = function() {
+    const m = mcActive()[0] || dxMatch(), s = S.stats[m.id];
+    const slides = [() => dxScore2(m), dxTop2, dxNext2, dxPlayersTop2, () => {
+      var _a;
+      return ((_a = s == null ? void 0 : s.live) == null ? void 0 : _a.log.slice(-5).reverse().map((e) => dxLine(mcKinds[e.kind] + " \xB7 " + (e.player ? pname(e.player) : dxClub(e.club)), mcTime(e.seconds))).join("")) || "Waiting for the next play.";
+    }];
+    $("v-zone").innerHTML = '<div class="dxZone"><div class="dxBar"><b><span class="pill cap">RSN</span> &nbsp; RedZone \xB7 Winter Classic</b><div class="row">'.concat(dxBtn("rotate", DX.paused ? "Resume" : "Pause", "sm")).concat(dxBtn("next", "Next", "sm"), '<a href="#matchday">Exit</a></div></div>\n  <h2>').concat(dxSlides[DX.slide], "</h2><div>").concat(slides[DX.slide](), '</div>\n  <div class="dxZoneFoot dxBar"><span>').concat(DX.slide + 1, " / ").concat(dxSlides.length, " \xB7 ").concat(DX.paused ? "Paused" : "Next \xB7 " + dxSlides[(DX.slide + 1) % dxSlides.length], '</span><span class="dxMini">').concat(syncFailed || navigator.onLine === false ? "Connection lost \xB7 Scores may be stale" : mcActive().length ? "Provisional \xB7 Live" : "EOPL \xB7 Cornwall", "</span></div></div>");
+  }, dxBroadcast2 = function() {
+    const link = location.origin + location.pathname + "#overlay";
+    return '<div class="dxGrid"><div><h3>OBS scoreboard</h3><p>Use a transparent browser source at 1920 \xD7 1080. The first live fixture follows the schedule. New goals trigger an eight-second graphic.</p>\n  <div class="dxPreview">'.concat(dxBug2(), '<div id="dxFlashDemo">').concat(dxGraphic2(), '</div></div>\n  <div class="dxBar dxSection">').concat(dxBtn("demo", "Preview goal", "go")).concat(location.protocol === "file:" ? "<span>Source URL available after deployment</span>" : '<label>Browser source<input id="dxURL" readonly value="'.concat(esc(link), '"></label>').concat(dxBtn("copy", "Copy URL")), '</div></div>\n  <div><div class="dxDark"><h2>RSN RedZone</h2><p>Live scores, public standings, upcoming fixtures, player leaders and the latest plays rotate every 12 seconds.</p><a class="play" href="#zone">Launch RedZone</a></div>\n  <p class="dxMini">The goal preview is local to this screen and never changes the score.</p></div></div>');
+  }, rMatchday2 = function() {
+    var _a;
+    const pages = { "Today": dxToday2, "Players": dxProfile2, "Fan vote": dxVote2, "Bracket": dxBracket2, "Awards": dxHonours2, "Highlights": dxHighlights2, "Stories": dxStories2, "Broadcast": dxBroadcast2 };
+    if (DX.tab === "Highlights" && !S.admin) DX.tab = "Today";
+    const oldTabs = $("v-matchday").querySelector(".dxTabs"), prevScroll = (oldTabs == null ? void 0 : oldTabs.scrollLeft) || 0, was = (_a = oldTabs == null ? void 0 : oldTabs.querySelector("[aria-pressed=true]")) == null ? void 0 : _a.textContent;
+    $("v-matchday").innerHTML = '<div class="dx"><div class="dxBar"><h2>Matchday</h2><span class="mobileHeading">Sun, Dec 27 \xB7 Cornwall</span><a class="legacyLink" href="#centre">Live Match Centre \u2192</a></div>\n  <div class="dxRail"><div class="dxTabs" role="group" aria-label="Matchday sections">'.concat(dxTabs.filter((t) => t !== "Highlights" || S.admin).map((t) => '<button data-dx="tab-'.concat(t, '" aria-pressed="').concat(t === DX.tab, '">').concat(t, "</button>")).join(""), '</div>\n  <button class="dxScroll" aria-label="More matchday sections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>\n  ').concat(DX.failed ? '<p class="note">Could not refresh votes, seeds or ownership. Retrying\u2026</p>' : "", "\n  ").concat(DX.msg ? '<div class="note" role="status">'.concat(esc(DX.msg), "</div>") : "").concat(pages[DX.tab](), "</div>");
+    const tabs = $("v-matchday").querySelector(".dxTabs"), chosen = tabs.querySelector("[aria-pressed=true]");
+    const arrow = $("v-matchday").querySelector(".dxScroll");
+    const atEnd = () => tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 2;
+    const updateArrow = () => {
+      arrow.querySelector("svg").style.transform = atEnd() ? "rotate(180deg)" : "";
+      arrow.setAttribute("aria-label", atEnd() ? "First matchday sections" : "More matchday sections");
+    };
+    tabs.onscroll = updateArrow;
+    arrow.onclick = () => {
+      tabs.scrollLeft = atEnd() ? 0 : tabs.scrollLeft + tabs.clientWidth - 70;
+      updateArrow();
+    };
+    tabs.scrollLeft = prevScroll;
+    if (chosen && was !== DX.tab) {
+      const rect = chosen.getBoundingClientRect(), outer = tabs.getBoundingClientRect();
+      if (rect.right > outer.right - 18) tabs.scrollLeft += rect.right - outer.right + 34;
+      else if (rect.left < outer.left + 18) tabs.scrollLeft -= outer.left - rect.left + 34;
+    }
+    updateArrow();
+    dxDraw2();
+  }, dxChange2 = function(e) {
+    var _a;
+    const { id, value: v, dataset: d } = e.target;
+    if (id === "dxOffset") {
+      DX.offsets[dxMatch().id] = Math.trunc(+v || 0);
+      $("dxMarks").innerHTML = dxMarkerList2();
+      return;
+    }
+    if (id === "dxMatch") {
+      DX.game = v;
+      DX.ballot = "";
+    } else if (id === "dxClub") {
+      DX.profileClub = v;
+      DX.pid = PIDS.find((p) => !v || PLAYERS[p].team === v);
+    } else if (id === "dxPlayer") DX.pid = v;
+    else if (id === "dxStory") DX.story = v;
+    else if (id === "dxAward") {
+      DX.award = +v;
+      DX.joint = 0;
+    } else if (id === "dxJoint") DX.joint = +v;
+    else if (id === "dxBallot") {
+      DX.ballot = v;
+      return;
+    } else if (d.seed != null) {
+      (_a = DX.ties) != null ? _a : DX.ties = dxGroup2().rows.map((x) => x.t);
+      DX.ties[+d.seed] = v;
+      return;
+    } else return;
+    DX.msg = "";
+    rMatchday2();
   }, cur2 = function() {
     const h = location.hash.slice(1);
-    return VIEWS.some((v) => v[0] === h) && (h !== "admin" || S.admin) ? h : "league";
+    return VIEWS.some((v) => v[0] === h) ? h : "public";
   }, renderNav2 = function() {
     const c = cur2();
-    $("nav").innerHTML = VIEWS.filter((v) => v[0] !== "admin" || S.admin).map(([k, l]) => {
+    const classic = ["league", "draft", "team", "practice"].includes(c) || c === "admin" && S.admin;
+    const vis = VIEWS.filter(([k]) => !["zone", "overlay"].includes(k) && (classic ? !["squad", "rooms"].includes(k) : !["draft", "team"].includes(k)));
+    $("nav").innerHTML = vis.map(([k, l]) => {
       var _a;
       return '<a href="#'.concat(k, '"').concat(k === c ? ' aria-current="page"' : "", ">").concat(l).concat(k === "watch" && ((_a = S.meta) == null ? void 0 : _a.stream) ? ' <span style="color:var(--red)" aria-label="live">\u25CF</span>' : "", "</a>");
     }).join("");
     VIEWS.forEach(([k]) => $("v-" + k).hidden = k !== c);
-    const vis = VIEWS.filter((v) => v[0] !== "admin" || S.admin), main = ["league", "draft", "team", "watch"], more = vis.filter((v) => !main.includes(v[0]));
+    const main = classic ? ["league", "draft", "team", "watch"] : ["public", "squad", "matchday", "centre"], more = vis.filter((v) => !main.includes(v[0]));
     const myTurn = drafting() && slotMgr2(S.picks.length) === S.me;
     const bdg = (k) => {
       var _a;
       return k === "draft" && myTurn || k === "watch" && ((_a = S.meta) == null ? void 0 : _a.stream) ? '<span class="bdg" aria-hidden="true"></span>' : "";
     };
     const open = !$("moreSheet").hidden;
-    $("tabbar").innerHTML = main.map((k) => '<a href="#'.concat(k, '"').concat(k === c ? ' aria-current="page"' : "", ">").concat(ICON[k]).concat(bdg(k), "<span>").concat(VIEWS.find((v) => v[0] === k)[1], "</span></a>")).join("") + '<button id="moreBtn" aria-expanded="'.concat(open, '" aria-controls="moreSheet"').concat(main.includes(c) ? "" : ' aria-current="page"', ">").concat(ICON.more, "<span>More</span></button>");
+    $("tabbar").innerHTML = main.map((k) => '<a href="#'.concat(k, '"').concat(k === c ? ' aria-current="page"' : "", ">").concat(ICON[k] || ICON[{ public: "league", rooms: "draft", squad: "team" }[k]]).concat(bdg(k), "<span>").concat({ public: "League", squad: "Squad", league: "Original", team: "My team" }[k] || VIEWS.find((v) => v[0] === k)[1], "</span></a>")).join("") + '<button id="moreBtn" aria-expanded="'.concat(open, '" aria-controls="moreSheet"').concat(main.includes(c) ? "" : ' aria-current="page"', ">").concat(ICON.more, "<span>More</span></button>");
     $("moreLinks").innerHTML = more.map(([k, l]) => '<a href="#'.concat(k, '"').concat(k === c ? ' aria-current="page"' : "", ">").concat(l, "</a>")).join("");
   }, sheet2 = function(open) {
     var _a, _b;
@@ -395,23 +1284,75 @@ var __spreadValues = (a, b) => {
     (open ? $("moreSheet") : document.querySelector(".navrow")).appendChild(snd);
     (_a = $("moreBtn")) == null ? void 0 : _a.setAttribute("aria-expanded", open);
     if (open) (_b = sh.querySelector("a")) == null ? void 0 : _b.focus();
+  }, measureClock2 = function() {
+    const k = document.querySelector("#v-draft .clockon");
+    document.documentElement.style.setProperty("--clockH", (k && !$("v-draft").hidden ? k.offsetHeight : 0) + "px");
   }, render2 = function() {
     renderNav2();
-    requestAnimationFrame(() => {
-      const k = document.querySelector("#v-draft .clockon");
-      document.documentElement.style.setProperty("--clockH", (k && !$("v-draft").hidden ? k.offsetHeight : 0) + "px");
-    });
+    document.body.classList.toggle("scoring", cur2() === "centre");
+    document.querySelectorAll("section[hidden] #loginF").forEach((f) => f.remove());
+    requestAnimationFrame(measureClock2);
     const c = cur2();
+    document.body.classList.toggle("dxScreen", ["zone", "overlay"].includes(c));
+    document.body.classList.toggle("dxOverlay", c === "overlay");
+    document.documentElement.classList.toggle("dxTransparent", c === "overlay");
+    const v = $("v-" + c), pool = v.querySelector(".pool"), scroll = (pool == null ? void 0 : pool.scrollTop) || 0;
+    const expanded = Array.from(v.querySelectorAll("details.entry[open]"), (el) => el.querySelector("summary b").textContent);
+    if (c !== "admin" && $("helperPassword")) $("helperPassword").value = "";
     if (c !== "watch" && $("v-watch").innerHTML) {
       $("v-watch").innerHTML = "";
       delete $("v-watch").dataset.u;
     }
-    ({ league: rLeague2, draft: rDraft2, team: rTeam2, players: rPlayers2, schedule: rSchedule2, rules: rRules2, admin: rAdmin2, watch: rWatch2, practice: rPractice2 })[c]();
+    if (c !== "centre" && MC.air) {
+      MC.air = false;
+      document.body.classList.remove("onAir");
+    }
+    const live = mcActive();
+    $("liveFlag").innerHTML = c !== "centre" && !(c === "matchday" && DX.tab === "Today") && live.length ? live.map((m) => {
+      const s = S.stats[m.id];
+      return '<a class="mcLiveLink" href="#centre" data-liveid="'.concat(m.id, '">Live \xB7 ').concat(TEAMS[s.h].name, " ").concat(s.hs, "\u2013").concat(s.as, " ").concat(TEAMS[s.a].name, "</a> \xB7 Provisional points");
+    }).join("<br>") : "";
+    ({ matchday: rMatchday2, zone: rZone2, overlay: rOverlay2, centre: rCentre2, public: rPublic2, squad: rSquad2, rooms: rRooms2, league: rLeague2, draft: rDraft2, team: rTeam2, players: rPlayers2, schedule: rSchedule2, rules: rRules2, admin: rAdmin2, watch: rWatch2, practice: rPractice2 })[c]();
+    const list = v.querySelector(".pool");
+    if (list) list.scrollTop = scroll;
+    v.querySelectorAll("details.entry").forEach((el) => {
+      el.open = expanded.includes(el.querySelector("summary b").textContent);
+    });
     rClock2();
   }, rLeague2 = function() {
     const st = standings2(), PP = playerPoints2();
     const phase = !S.meta || S.meta.status !== "draft" ? "Sign-ups are open. The draft starts when the commissioner kicks it off." : drafting() ? "The draft is live: pick ".concat(S.picks.length + 1, " of ").concat(totalPicks(), ".") : "The draft is complete. Points update as the matchday desk confirms results.";
     $("v-league").innerHTML = '\n  <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Standings</h2><span class="row" style="gap:10px"><span class="mute small">'.concat(Object.keys(S.managers).length, " of ").concat(MAXM, ' teams</span><button class="sm" id="invite">Invite a friend</button></span></div>\n  <p class="mute" style="margin-top:0">').concat(phase, "</p>\n  ").concat(st.length ? '<div class="lead">'.concat(st.map((t, i) => '<details class="roster'.concat(t.id === S.me ? " me" : "", '"').concat(t.id === S.me ? " open" : "", '><summary><span class="rk">').concat(i + 1, '</span><span class="tn"><span class="tname">').concat(esc(t.team), '</span> <span class="mute small">').concat(who(t.id), '</span></span><span class="big">').concat(t.tot, "</span></summary>").concat(pitch2(t.id, { PP }), "</details>")).join(""), "</div>") : S.live ? '<div class="box">No teams have joined yet. Go to <a href="#team">My team</a> to join.</div>' : '<div class="box mute">Loading the league\u2026</div>');
+  }, turnHint2 = function() {
+    if (!drafting() || !order().includes(S.me)) return "";
+    const n = S.picks.length, end = totalPicks();
+    let i = n;
+    while (i < end && slotMgr2(i) !== S.me) i++;
+    if (i === end) return "Your roster is full";
+    const pair = i + 1 < end && slotMgr2(i + 1) === S.me;
+    const when = i === n ? "Your turn" : i === n + 1 ? "You're next" : i - n + " picks until your turn";
+    return when + " \xB7 " + (pair ? "Picks " + (i + 1) + " & " + (i + 2) + " back to back" : "Pick " + (i + 1));
+  }, paintSync2 = function() {
+    const el = $("syncState");
+    if (!el || $("v-draft").hidden) return;
+    const age = Math.max(0, Math.floor((Date.now() - lastSync) / 1e3));
+    const offline = navigator.onLine === false, stale = offline || syncFailed || lastSync && age >= 30;
+    const label = offline ? "Offline" : stale ? "Reconnecting" : !lastSync ? "Connecting" : rtOk ? "Live" : "Checking every 15s";
+    const ago = age < 60 ? age + "s" : Math.floor(age / 60) + "m";
+    el.textContent = label + (lastSync ? " \xB7 Synced " + ago + " ago" : "");
+    el.classList.toggle("delayed", !!stale || !rtOk);
+    $("syncRetry").hidden = !stale;
+    $("syncRetry").disabled = !!loading;
+    $("syncWarning").textContent = stale ? "Picks may be out of date. The draft may still be running." : "";
+    measureClock2();
+  }, queueAdvice2 = function(q, roster) {
+    if (!drafting() || !order().includes(S.me) || roster.length >= ROUNDS) return "";
+    const keeper = roster.length === ROUNDS - 1 && !roster.some(isGK);
+    const eligible = q.some((id) => !pickBlock2(S.me, id));
+    if (eligible && !keeper) return "";
+    const fallback = S.managers[S.me].auto || pickSecs() ? " An auto-pick will choose randomly from eligible players." : "";
+    const message = keeper ? "Your final pick must be a goalkeeper." : q.length ? "No eligible players in your queue." : "Your queue is empty.";
+    return '<div class="queueAlert small" role="status"><b>'.concat(message, "</b>").concat(eligible ? "" : (keeper ? " No goalkeeper queued." : "") + fallback, "\n    ").concat(keeper ? '<button class="sm" id="showKeepers">View keepers</button>' : "", "</div>");
   }, rDraft2 = function() {
     var _a, _b, _c, _d, _e;
     const o = order(), N = o.length, tk = taken(), PP = playerPoints2();
@@ -421,8 +1362,10 @@ var __spreadValues = (a, b) => {
     } else if (drafting()) {
       const n = S.picks.length, m = slotMgr2(n), mine = m === S.me;
       const l = left();
-      head = '<div class="clockon'.concat(mine ? " mine" : "", '"><div><small>Round ').concat(Math.floor(n / N) + 1, " \xB7 pick ").concat(n + 1, " of ").concat(totalPicks(), "</small><br><strong>").concat(mine ? "You're on the clock" : "On the clock: " + tname(m), "</strong>").concat(((_a = S.managers[m]) == null ? void 0 : _a.auto) ? ' <span class="pill">Auto-draft</span>' : "", '</div>\n    <div style="text-align:right"><strong id="pc">').concat(((_b = S.meta) == null ? void 0 : _b.paused) ? "Paused" : l == null ? "No time limit" : fmt(l), "</strong><br><small>").concat(mine ? "Pick now, or your queue picks for you" : "Next: " + (n + 1 < totalPicks() ? tname(slotMgr2(n + 1)) : "\u2014"), "</small></div></div>\n    ").concat(S.admin ? '<div class="row" style="margin:-10px 0 20px"><button class="sm" id="aAuto">Skip to auto-pick</button><button class="sm" id="aPause">'.concat(((_c = S.meta) == null ? void 0 : _c.paused) ? "Resume draft" : "Pause draft", "</button></div>") : "");
+      head = '<div class="clockon'.concat(mine ? " mine" : "", '"><div><small>Round ').concat(Math.floor(n / N) + 1, " \xB7 pick ").concat(n + 1, " of ").concat(totalPicks(), "</small><br><strong>").concat(mine ? "You're on the clock" : "On the clock: " + tname(m), "</strong>").concat(((_a = S.managers[m]) == null ? void 0 : _a.auto) ? ' <span class="pill">Auto-draft</span>' : "", '</div>\n    <div style="text-align:right"><strong id="pc">').concat(((_b = S.meta) == null ? void 0 : _b.paused) ? "Paused" : l == null ? "No time limit" : fmt(l), "</strong><br><small>").concat(n + 1 < totalPicks() ? "Next: " + tname(slotMgr2(n + 1)) : "Final pick", "</small></div></div>\n    ").concat(S.admin ? '<div class="row" style="margin:-10px 0 20px"><button class="sm" id="aAuto">Skip to auto-pick</button><button class="sm" id="aPause">'.concat(((_c = S.meta) == null ? void 0 : _c.paused) ? "Resume draft" : "Pause draft", "</button></div>") : "");
     } else head = '<div class="clockon"><div><small>Draft room</small><br><strong>Draft complete</strong></div><a href="#team" style="color:#fff">Pick your captain \u2192</a></div>';
+    const hint = turnHint2();
+    const info = '<div class="draftInfo">'.concat(hint ? "<b>".concat(hint, "</b>") : "", '<span><span id="syncState"></span><button class="sm" id="syncRetry" hidden>Retry</button></span><span role="status" id="syncWarning"></span></div>');
     let board = "";
     if (N) {
       const cols = "grid-template-columns:44px repeat(".concat(N, ",minmax(110px,1fr))");
@@ -439,7 +1382,22 @@ var __spreadValues = (a, b) => {
     const canPick = drafting() && slotMgr2(S.picks.length) === S.me;
     const me = S.managers[S.me], q = ((me == null ? void 0 : me.queue) || []).filter((id) => PLAYERS[id] && !tk[id]);
     const f = ((_d = $("dq")) == null ? void 0 : _d.value) || "", ft = ((_e = $("dt")) == null ? void 0 : _e.value) || "";
-    $("v-draft").innerHTML = head + board + "\n  ".concat(me ? '<div class="box" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><h3>Your queue</h3>'.concat("Notification" in window && Notification.permission === "default" ? '<button class="sm" id="askN">Notify me on my pick</button>' : "", '<label class="row small"><input type="checkbox" id="autoMe" style="width:22px;height:22px;min-height:0"').concat(me.auto ? " checked" : "", '> Auto-draft for me</label></div>\n  <p class="small mute" style="margin:6px 0 10px">').concat(me.auto ? "Auto-draft is on: your turn is picked a couple of seconds after it starts." : "If your ".concat(pickSecs() ? fmt(pickSecs()) + " pick timer" : "turn", " runs out, or auto-draft is on, you get the top player here who's still allowed. Empty queue means a random pick."), "</p>\n  ").concat(q.length ? '<ol style="margin:0;padding-left:22px">'.concat(q.map((id) => '<li style="margin:4px 0">'.concat(tdot(PLAYERS[id].team)).concat(pname(id), " ").concat(isGK(id) ? '<span class="pill">GK</span>' : "", ' <button class="sm" data-q="').concat(id, '">Remove</button></li>')).join(""), "</ol>") : '<span class="mute small">Nobody queued yet. Use "+ Queue" below.</span>', "</div>") : "", '\n  <h3 style="margin-bottom:10px">Available players</h3>\n  <div class="filters"><input id="dq" placeholder="Search players" value="').concat(esc(f), '" aria-label="Search players"><select id="dt" aria-label="Filter by team"><option value="">All teams</option><option value="GK"').concat(ft === "GK" ? " selected" : "", ">Goalkeepers only</option>").concat(Object.keys(TEAMS).map((t) => '<option value="'.concat(t, '"').concat(t === ft ? " selected" : "", ">").concat(TEAMS[t].name, "</option>")).join(""), '</select></div>\n  <table class="rows"><thead><tr><th>Player</th><th>Team</th><th class="n">Pts</th><th></th></tr></thead><tbody id="dlist"></tbody></table>');
+    $("v-draft").innerHTML = head + board + "\n  ".concat(me ? '<div class="box" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><h3>Your queue</h3>'.concat("Notification" in window && Notification.permission === "default" ? '<button class="sm" id="askN">Notify me on my pick</button>' : "", '<label class="row small"><input type="checkbox" id="autoMe" style="width:22px;height:22px;min-height:0"').concat(me.auto ? " checked" : "", '> Auto-draft for me</label></div>\n  <p class="small mute" style="margin:6px 0 10px">').concat(me.auto ? "Auto-draft picks your first eligible player a few seconds into your turn." : pickSecs() ? "When your ".concat(fmt(pickSecs()), " timer expires, you get the first eligible player in your queue.") : "Auto-draft uses the first eligible player in your queue.", "</p>\n  ").concat(queueAdvice2(q, teamsOf2()[S.me] || []), "\n  ").concat(q.length ? '<ol style="margin:0;padding-left:22px">'.concat(q.map((id) => '<li style="margin:4px 0">'.concat(tdot(PLAYERS[id].team)).concat(pname(id), " ").concat(isGK(id) ? '<span class="pill">GK</span>' : "", " ").concat(drafting() && pickBlock2(S.me, id) ? '<span class="small queueReason">Skipped \xB7 '.concat(pickBlock2(S.me, id), "</span>") : "", ' <button class="sm" data-q="').concat(id, '">Remove</button></li>')).join(""), "</ol>") : '<span class="mute small">Nobody queued yet. Use "+ Queue" below.</span>', "</div>") : "", '\n  <h3 style="margin-bottom:10px">Available players</h3>\n  <div class="filters"><input id="dq" placeholder="Search players" value="').concat(esc(f), '" aria-label="Search players"><select id="dt" aria-label="Filter by team"><option value="">All teams</option><option value="GK"').concat(ft === "GK" ? " selected" : "", ">Goalkeepers only</option>").concat(Object.keys(TEAMS).map((t) => '<option value="'.concat(t, '"').concat(t === ft ? " selected" : "", ">").concat(TEAMS[t].name, "</option>")).join(""), '</select></div>\n  <table class="rows"><thead><tr><th>Player</th><th>Team</th><th class="n">Pts</th><th></th></tr></thead><tbody id="dlist"></tbody></table>');
+    const clock = $("v-draft").querySelector(".clockon");
+    clock.insertAdjacentHTML("beforeend", info);
+    $("syncRetry").onclick = () => {
+      refresh2();
+      paintSync2();
+    };
+    paintSync2();
+    if ($("showKeepers")) $("showKeepers").onclick = () => {
+      $("dq").value = "";
+      $("dt").value = "GK";
+      $("dt").onchange();
+      $("dt").focus();
+      const filters = $("dt").parentElement;
+      window.scrollBy(0, filters.getBoundingClientRect().top - (getComputedStyle(clock).position.includes("sticky") ? clock.offsetHeight : 0));
+    };
     drawDraftList2(canPick, tk, PP);
     $("dq").oninput = () => drawDraftList2(canPick, taken(), playerPoints2());
     $("dt").onchange = () => drawDraftList2(canPick, taken(), playerPoints2());
@@ -475,12 +1433,12 @@ var __spreadValues = (a, b) => {
   }, rPlayers2 = function() {
     const PP = playerPoints2(), tk = taken();
     const list = [...PIDS].sort((a, b) => PP[b].total - PP[a].total || PLAYERS[a].name.localeCompare(PLAYERS[b].name));
-    $("v-players").innerHTML = "<h2>All ".concat(PIDS.length, ' players</h2>\n  <table class="rows"><thead><tr><th>Player</th><th>Team</th><th class="n">G</th><th class="n">A</th><th class="n">Pts</th><th>Owned by</th></tr></thead><tbody>\n  ').concat(list.map((id) => "<tr><td><b>".concat(pname(id), "</b></td><td>").concat(tdot(PLAYERS[id].team)).concat(TEAMS[PLAYERS[id].team].name, '<span class="tm2"> \xB7 ').concat(PP[id].total, ' pts</span></td><td class="n">').concat(PP[id].g, '</td><td class="n">').concat(PP[id].a, '</td><td class="n">').concat(PP[id].total, "</td><td>").concat(tk[id] ? tname(tk[id]) : '<span class="mute">Free</span>', "</td></tr>")).join(""), "\n  </tbody></table>");
+    $("v-players").innerHTML = "<h2>All ".concat(PIDS.length, ' players</h2>\n  <table class="rows"><thead><tr><th>Player</th><th>Team</th><th class="n">G</th><th class="n">A</th><th class="n">Pts</th><th>Original draft</th></tr></thead><tbody>\n  ').concat(list.map((id) => '<tr><td><button class="dxText" data-dx="player-'.concat(id, '">').concat(pname(id), "</button></td><td>").concat(tdot(PLAYERS[id].team)).concat(TEAMS[PLAYERS[id].team].name, '<span class="tm2"> \xB7 ').concat(PP[id].total, ' pts</span></td><td class="n">').concat(PP[id].g, '</td><td class="n">').concat(PP[id].a, '</td><td class="n">').concat(PP[id].total, "</td><td>").concat(tk[id] ? tname(tk[id]) : '<span class="mute">Free</span>', "</td></tr>")).join(""), "\n  </tbody></table>");
   }, rSchedule2 = function() {
     $("v-schedule").innerHTML = '<h2>Schedule and results</h2><p class="mute">All times Eastern, Sunday Dec 27. Two 20-minute halves. Playoff times may shift after delays or penalties.</p>\n  <table class="stack"><thead><tr><th>Match</th><th>Time</th><th>Teams</th><th>Result</th></tr></thead><tbody>\n  '.concat(MATCHES.map((m) => {
-      const st = S.stats[m.id], [h, a] = matchTeams2(m, st);
+      const st = S.stats[m.id], [h, a] = m.po && !st ? dxPair2(m.id) : matchTeams2(m, st);
       const hn = h ? tdot(h) + TEAMS[h].name : esc(m.ph), an = a ? tdot(a) + TEAMS[a].name : esc(m.pa);
-      const r = st && st.done ? "<b>".concat(+st.hs || 0, "\u2013").concat(+st.as || 0, "</b>").concat(st.so ? ' <span class="mute small">('.concat(esc(TEAMS[st.so === "h" ? h : a].name), " on penalties)</span>") : "") : '<span class="mute">\u2014</span>';
+      const r = (st == null ? void 0 : st.live) && !st.done ? '<a class="mcLiveLink" href="#centre" data-liveid="'.concat(m.id, '">Live \xB7 ').concat(st.hs, "\u2013").concat(st.as, "</a>") : st && st.done ? "<b>".concat(+st.hs || 0, "\u2013").concat(+st.as || 0, "</b>").concat(st.so ? ' <span class="mute small">('.concat(esc(TEAMS[st.so === "h" ? h : a].name), " on penalties)</span>") : "") : '<span class="mute">\u2014</span>';
       return "<tr><td><b>".concat(m.label, "</b></td><td>").concat(m.time, "</td><td>").concat(hn, ' <span class="mute">vs</span> ').concat(an, "</td><td>").concat(r, "</td></tr>");
     }).join(""), "\n  </tbody></table>");
   }, embedUrl2 = function(u) {
@@ -566,30 +1524,54 @@ var __spreadValues = (a, b) => {
     };
   }, rRules2 = function() {
     const R = [["Goal", "+5"], ["Assist", "+3"], ["Team win", "+2"], ["Team draw", "+1"], ["Team clean sheet", "+2"], ["Yellow card", "\u22121"], ["Red card", "\u22123"]];
-    $("v-rules").innerHTML = '<div class="grid2"><div><h2>How it works</h2>\n  <ol><li>Join with a team name. Up to '.concat(MAXM, " teams.</li><li>Live snake draft: ").concat(ROUNDS, ' rounds, order reverses each round. Each player can only be on one team.</li><li>Every team drafts exactly one goalkeeper, from the keepers the commissioner names. If you haven\'t taken one by your last pick, that pick has to be a keeper.</li><li>Pick a captain. Their points count double.</li><li>Teams lock at the first kickoff, 9:25 a.m. No transfers during the day.</li><li>Points come from every match, group stage through the final.</li></ol>\n  <p class="small mute">Team result and clean-sheet points go to every rostered player on that team. Penalty shootout goals don\'t count as goals; a playoff decided on penalties gives the winner win points and the loser draw points. Only results confirmed by the referee or tournament lead are entered. The 1v1 tournament doesn\'t score.</p></div>\n  <div class="box"><h3 style="margin-bottom:8px">Points</h3><table><tbody>').concat(R.map(([k, v]) => "<tr><td>".concat(k, '</td><td class="n big" style="font-size:22px">').concat(v, "</td></tr>")).join(""), "</tbody></table></div></div>");
-  }, rAdmin2 = function() {
-    var _a, _b, _c, _d, _e;
-    const v = $("v-admin");
-    if (!S.admin) {
-      v.innerHTML = "";
+    $("v-rules").innerHTML = '<div class="grid2"><div><h2>Public league</h2><p>One team per account. Pick six players including one goalkeeper, up to two per club. Players can appear on multiple squads. Choose a captain for double points. Edit until kickoff. Other squads are hidden until lock.</p><h2>Private rooms</h2><p>Share a room code with friends. The host starts a six-round snake draft. Each pick is exclusive within the room. The server picks an eligible player after 90 seconds. Choose a captain before lock.</p><h2>Original draft</h2>\n  <ol><li>Join with a team name. Up to '.concat(MAXM, " teams.</li><li>Live snake draft: ").concat(ROUNDS, ' rounds, order reverses each round. Each player can only be on one team.</li><li>Every team drafts exactly one goalkeeper, from the keepers the commissioner names. If you haven\'t taken one by your last pick, that pick has to be a keeper.</li><li>Pick a captain. Their points count double.</li><li>Teams lock at the first kickoff, 9:25 a.m. No transfers during the day.</li><li>Points come from every match, group stage through the final.</li></ol>\n  <p class="small mute">Team result and clean-sheet points go to every rostered player on that team. Penalty shootout goals don\'t count as goals; a playoff decided on penalties gives the winner win points and the loser draw points. Live goals, assists and cards score provisionally. Team bonuses count when the referee or tournament lead confirms the result. The 1v1 tournament doesn\'t score.</p></div>\n  <div class="box"><h3 style="margin-bottom:8px">Points</h3><table><tbody>').concat(R.map(([k, v]) => "<tr><td>".concat(k, '</td><td class="n big" style="font-size:22px">').concat(v, "</td></tr>")).join(""), "</tbody></table></div></div>");
+  }, passwordForm2 = function(owner) {
+    return '<form id="helperForm" class="helperForm">\n    <label for="helperPassword">'.concat(owner ? "New helper password" : "Admin password", '</label>\n    <input id="helperPassword" required type="password" autocomplete="').concat(owner ? "new-password" : "current-password", '" autocapitalize="none" spellcheck="false" maxlength="72" ').concat(owner ? 'minlength="12"' : "", '>\n    <button class="go">').concat(owner ? "Set password" : "Unlock live scoring", '</button>\n    <div role="status" id="helperNotice"></div></form>');
+  }, helperPanel2 = function(v) {
+    const state = !S.me ? "guest" : canScore() ? "active" : "locked";
+    if (v.dataset.access === state && (state !== "guest" || v.querySelector("#loginF"))) return;
+    v.dataset.access = state;
+    v.innerHTML = '<div class="helperWrap"><h2>Match staff</h2>\n    <div class="box helperBox"><b class="helperTag">WINTER CLASSIC</b>\n    '.concat(state === "guest" ? "<h3>Sign in to keep score</h3><p>Use your own email. Open the sign-in link, then enter the admin password here.</p>".concat(signInCard2("").replace("<h2></h2>", "").replace("Sign in with your email to play", "Your email")) : state === "active" ? "<h3>Live scoring unlocked</h3><p>Access ends ".concat(esc(new Date(access.expires).toLocaleString()), '.</p>\n    <a class="play" href="#centre">Open Live Match Centre</a><p><button data-helper="leave">End my access</button></p><div role="status" id="helperNotice"></div>') : "<h3>Unlock live scoring</h3><p>Run the clock, record goals, assists and cards, and confirm results. Access lasts 12 hours.</p>".concat(passwordForm2(false)), "\n    </div>").concat(S.me ? modeAccount() : "", '<a class="legacyLink" href="#centre">Back to Live Match Centre</a></div>');
+  }, helperOwner2 = function() {
+    var _a;
+    const box = $("helperOwner");
+    if (!box) return;
+    if (((_a = S.meta) == null ? void 0 : _a.commissioner) !== S.me) {
+      box.innerHTML = "";
       return;
     }
+    if (!box.children.length) box.innerHTML = '<details class="box helperBox"><summary><b>Match helpers</b> <span class="small" id="helperCount"></span></summary>\n    <p>Send helpers the <a class="legacyLink" href="#admin">Admin link</a> and share the password privately. Each helper signs in by email first.</p>\n    <button type="button" data-helper="copy">Copy Admin link</button>\n    <p>Set a password of at least 12 characters. Changing or disabling it ends all helper sessions.</p>\n    '.concat(passwordForm2(true), '<button type="button" data-helper="revoke">Disable password and end access</button></details>');
+    $("helperCount").textContent = access.enabled == null ? "" : access.enabled ? access.active + " active" : "Disabled";
+  }, rAdmin2 = function() {
+    var _a, _b, _c, _d, _e, _f;
+    const v = $("v-admin");
+    if (!S.admin) {
+      helperPanel2(v);
+      return;
+    }
+    delete v.dataset.access;
     if (!$("aTop")) {
-      v.innerHTML = "<h2>".concat(S.role === "assistant" ? "Assistant GM desk" : "Commissioner desk", '</h2><div id="aTop"></div>\n  <h3 style="margin-bottom:8px">Enter a result</h3>\n  <p class="small mute">Enter only scores confirmed by the referee or tournament lead. Shootout goals stay out of the score.</p>\n  <div class="row" style="margin-bottom:14px"><select id="am" aria-label="Match"></select></div>\n  <div id="aForm"></div>');
+      v.innerHTML = "<h2>".concat(S.role === "assistant" ? "Assistant GM desk" : "Commissioner desk", '</h2><p><a class="play" href="#centre">Open Live Match Centre</a></p><div id="helperOwner"></div><div id="aTop"></div>\n  <h3 style="margin-bottom:8px">Enter a result</h3>\n  <p class="small mute">Enter only scores confirmed by the referee or tournament lead. Shootout goals stay out of the score.</p>\n  <div class="row" style="margin-bottom:14px"><select id="am" aria-label="Match"></select></div>\n  <div id="aForm"></div>');
       FORM = null;
     }
+    helperOwner2();
     const ms = Object.keys(S.managers), stt = ((_a = S.meta) == null ? void 0 : _a.status) || "signup";
     const sel = $("am").value || "G1";
     $("am").innerHTML = MATCHES.map((m) => {
       var _a2;
       return '<option value="'.concat(m.id, '"').concat(m.id === sel ? " selected" : "", ">").concat(m.label, " \xB7 ").concat(m.time).concat(((_a2 = S.stats[m.id]) == null ? void 0 : _a2.done) ? " \u2713" : "", "</option>");
     }).join("");
-    if (FORM !== sel) drawResultForm2(sel);
-    $("aTop").innerHTML = '\n  <div class="grid2" style="margin-bottom:28px">\n   <div class="box"><h3>Draft</h3><label class="row small" style="margin:8px 0">Pick timer <select id="aSecs"'.concat(S.meta ? "" : " disabled", ">").concat([[0, "Off"], [30, "30 sec"], [60, "1 min"], [90, "1 min 30"], [120, "2 min"], [300, "5 min"]].map(([v2, t]) => '<option value="'.concat(v2, '"').concat(v2 === pickSecs() ? " selected" : "", ">").concat(t, "</option>")).join(""), '</select></label><p class="mute small">').concat(stt === "draft" ? drafting() ? "Live \xB7 pick ".concat(S.picks.length + 1, " of ").concat(totalPicks()) : "Complete" : "Sign-ups open \xB7 ".concat(ms.length, " teams"), '</p>\n    <div class="row">').concat(stt !== "draft" ? '<button class="go" id="aStart"'.concat(ms.length < 2 ? " disabled" : "", ">Start draft (random order)</button>") : '<button id="aUndo"'.concat(S.picks.length ? "" : " disabled", '>Undo last pick</button><button id="aReset">Reset draft</button>'), '</div>\n    <p class="small mute" id="aMsg"></p></div>\n   <div class="box"><h3>Lineup lock</h3><p class="mute small">Now: ').concat(locked() ? "locked" : "open", " ").concat(((_b = S.meta) == null ? void 0 : _b.lock) ? "(set by you)" : "(automatic at 9:25 a.m.)", '</p>\n    <div class="row"><button class="sm" data-lock="locked">Lock now</button><button class="sm" data-lock="open">Keep open</button><button class="sm" data-lock="">Automatic</button></div></div>\n   <div class="box"><h3>Livestream</h3><p class="mute small">Paste the YouTube, Twitch or Facebook live link. It shows on the Watch tab for everyone.</p>\n    <div class="row"><input id="aStream" type="url" inputmode="url" placeholder="https://youtube.com/live/..." value="').concat(esc(((_c = S.meta) == null ? void 0 : _c.stream) || ""), '" style="flex:1 1 220px" aria-label="Stream link"><button class="sm" id="aStreamSave">Save link</button>').concat(((_d = S.meta) == null ? void 0 : _d.stream) ? '<button class="sm" id="aStreamClear">Remove</button>' : "", '</div></div>\n  </div>\n  <h3 style="margin-bottom:8px">Teams</h3>\n  ').concat(ms.length ? '<table style="margin-bottom:28px"><tbody>'.concat(ms.map((id) => "<tr><td><b>".concat(tname(id), '</b> <span class="mute small">').concat(who(id), '</span></td><td class="n">').concat(stt !== "draft" ? '<button class="sm" data-kick="'.concat(id, '">Remove</button>') : "", "</td></tr>")).join(""), "</tbody></table>") : '<p class="mute">No teams yet.</p>', '\n  <h3 style="margin-bottom:4px">Goalkeepers</h3>\n  <p class="small mute">Tick every player who can be drafted as a keeper. You need at least one per fantasy team: ').concat((((_e = S.meta) == null ? void 0 : _e.keepers) || []).length, " ticked, ").concat(ms.length, " teams.").concat(stt === "draft" ? " Locked while the draft is on." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label><input type="checkbox" data-gk="'.concat(id, '"').concat(isGK(id) ? " checked" : "").concat(stt === "draft" ? " disabled" : "", ">").concat(pname(id), "</label>")).join(""), "</div></div>")).join(""), '\n  <div style="margin-bottom:28px"></div>');
+    if (FORM !== sel || ((_b = S.stats[sel]) == null ? void 0 : _b.live)) drawResultForm2(sel);
+    $("aTop").innerHTML = '\n  <div class="grid2" style="margin-bottom:28px">\n   <div class="box"><h3>Draft</h3><label class="row small" style="margin:8px 0">Pick timer <select id="aSecs"'.concat(S.meta ? "" : " disabled", ">").concat([[0, "Off"], [30, "30 sec"], [60, "1 min"], [90, "1 min 30"], [120, "2 min"], [300, "5 min"]].map(([v2, t]) => '<option value="'.concat(v2, '"').concat(v2 === pickSecs() ? " selected" : "", ">").concat(t, "</option>")).join(""), '</select></label><p class="mute small">').concat(stt === "draft" ? drafting() ? "Live \xB7 pick ".concat(S.picks.length + 1, " of ").concat(totalPicks()) : "Complete" : "Sign-ups open \xB7 ".concat(ms.length, " teams"), '</p>\n    <div class="row">').concat(stt !== "draft" ? '<button class="go" id="aStart"'.concat(ms.length < 2 ? " disabled" : "", ">Start draft (random order)</button>") : '<button id="aUndo"'.concat(S.picks.length ? "" : " disabled", '>Undo last pick</button><button id="aReset">Reset draft</button>'), '</div>\n    <p class="small mute" id="aMsg"></p></div>\n   <div class="box"><h3>Lineup lock</h3><p class="mute small">Now: ').concat(locked() ? "locked" : "open", " ").concat(((_c = S.meta) == null ? void 0 : _c.lock) ? "(set by you)" : "(automatic at 9:25 a.m.)", '</p>\n    <div class="row"><button class="sm" data-lock="locked">Lock now</button><button class="sm" data-lock="open">Keep open</button><button class="sm" data-lock="">Automatic</button></div></div>\n   <div class="box"><h3>Livestream</h3><p class="mute small">Paste the YouTube, Twitch or Facebook live link. It shows on the Watch tab for everyone.</p>\n    <div class="row"><input id="aStream" type="url" inputmode="url" placeholder="https://youtube.com/live/..." value="').concat(esc(((_d = S.meta) == null ? void 0 : _d.stream) || ""), '" style="flex:1 1 220px" aria-label="Stream link"><button class="sm" id="aStreamSave">Save link</button>').concat(((_e = S.meta) == null ? void 0 : _e.stream) ? '<button class="sm" id="aStreamClear">Remove</button>' : "", '</div></div>\n  </div>\n  <h3 style="margin-bottom:8px">Teams</h3>\n  ').concat(ms.length ? '<table style="margin-bottom:28px"><tbody>'.concat(ms.map((id) => "<tr><td><b>".concat(tname(id), '</b> <span class="mute small">').concat(who(id), '</span></td><td class="n">').concat(stt !== "draft" ? '<button class="sm" data-kick="'.concat(id, '">Remove</button>') : "", "</td></tr>")).join(""), "</tbody></table>") : '<p class="mute">No teams yet.</p>', '\n  <h3 style="margin-bottom:4px">Goalkeepers</h3>\n  <p class="small mute">Tick every player who can be drafted as a keeper. You need at least one per fantasy team: ').concat((((_f = S.meta) == null ? void 0 : _f.keepers) || []).length, " ticked, ").concat(ms.length, " teams.").concat(stt === "draft" ? " Locked while the draft is on." : "", "</p>\n  ").concat(Object.keys(TEAMS).map((t) => '<div style="margin-bottom:14px"><b>'.concat(tdot(t)).concat(TEAMS[t].name, '</b><div class="kgrid">').concat(PIDS.filter((id) => PLAYERS[id].team === t).map((id) => '<label><input type="checkbox" data-gk="'.concat(id, '"').concat(isGK(id) ? " checked" : "").concat(stt === "draft" ? " disabled" : "", ">").concat(pname(id), "</label>")).join(""), "</div></div>")).join(""), '\n  <div style="margin-bottom:28px"></div>');
   }, drawResultForm2 = function(mid, over) {
     FORM = mid;
     const m = MATCHES.find((x) => x.id === mid), st = __spreadValues(__spreadValues({}, S.stats[mid] || {}), over || {});
-    let h = m.po ? st.h || "" : m.h, a = m.po ? st.a || "" : m.a;
+    if (st.live) {
+      $("aForm").innerHTML = '<a class="mcLiveLink" href="#centre" data-liveid="'.concat(mid, '">Manage this match in Live Match Centre</a>');
+      return;
+    }
+    const pair = dxPair2(mid);
+    let h = m.po ? st.h || pair[0] || "" : m.h, a = m.po ? st.a || pair[1] || "" : m.a;
     const tsel = (id, val, ph) => '<select id="'.concat(id, '" aria-label="').concat(esc(ph), '"><option value="">').concat(esc(ph), "</option>").concat(Object.keys(TEAMS).map((t) => '<option value="'.concat(t, '"').concat(t === val ? " selected" : "", ">").concat(TEAMS[t].name, "</option>")).join(""), "</select>");
     const ev = st.ev || {};
     const rows = (t) => t ? ROSTER[t].map((_, i) => {
@@ -599,6 +1581,7 @@ var __spreadValues = (a, b) => {
     $("aForm").innerHTML = '<div class="box">\n   <div class="row" style="margin-bottom:12px">\n    '.concat(m.po ? tsel("rh", h, m.ph) : "<b>".concat(TEAMS[h].name, "</b>"), '\n    <input type="number" id="rhs" min="0" value="').concat(+st.hs || 0, '" aria-label="Home score"> <span>\u2013</span> <input type="number" id="ras" min="0" value="').concat(+st.as || 0, '" aria-label="Away score">\n    ').concat(m.po ? tsel("ra", a, m.pa) : "<b>".concat(TEAMS[a].name, "</b>"), "\n   </div>\n   ").concat(m.po ? '<div class="row" style="margin-bottom:12px"><label for="rso">If tied, penalties won by</label><select id="rso"><option value="">No shootout</option><option value="h"'.concat(st.so === "h" ? " selected" : "", '>First team</option><option value="a"').concat(st.so === "a" ? " selected" : "", ">Second team</option></select></div>") : "", '\n   <div class="scroll"><table><thead><tr><th>Player</th><th class="n">Goals</th><th class="n">Assists</th><th class="n">Yellow</th><th class="n">Red</th></tr></thead><tbody>').concat(rows(h)).concat(rows(a), "</tbody></table></div>\n   ").concat(m.po && (!h || !a) ? '<p class="mute small">Choose both teams, then save to load their players.</p>' : "", '\n   <div class="row" style="margin-top:14px"><button class="go" id="rSave">Save as final</button><button id="rDraftSave">Save, not final</button>').concat(st.done || st.ev ? '<button id="rClear">Clear result</button>' : "", '<span class="small mute" id="rMsg"></span></div></div>');
   }, rClock2 = function() {
     const l = locked(), ms = LOCK - Date.now();
+    document.body.classList.toggle("lockedUI", l);
     if (l) {
       $("clockLabel").textContent = "Teams are locked";
       $("clockVal").textContent = drafting() ? "Draft still live" : "Matchday";
@@ -609,7 +1592,7 @@ var __spreadValues = (a, b) => {
     $("clockVal").textContent = d > 0 ? "".concat(d, "d ").concat(h, "h ").concat(m, "m") : "".concat(h, "h ").concat(m, "m");
   }, invite2 = function() {
     const url = (location.origin + location.pathname).indexOf(SITE_ALT) === 0 ? SITE_ALT : SITE_MAIN, other = url === SITE_MAIN ? SITE_ALT : SITE_MAIN;
-    const text = "Join RSN Fantasy Six, the fantasy draft for the EOPL Winter Classic on Dec 27. Make your team here: " + url + "\nIf that link won't open, try this one: " + other;
+    const text = "Join the original RSN Fantasy Six draft for the EOPL Winter Classic on Dec 27. Make your team here: " + url + "#team\nIf that link won't open, try this one: " + other + "#team";
     const copied = () => say2("Invite copied. Paste it into a text or group chat.");
     const fallback = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, () => prompt("Copy this invite:", text));
@@ -649,21 +1632,30 @@ var __spreadValues = (a, b) => {
   }, refresh2 = function() {
     if (!sb) return Promise.resolve();
     if (loading) return loading;
-    loading = Promise.all([loadLeague(), loadManagers(), loadPicks(), loadResults(), loadQueue(), loadRole()]).then(() => {
+    loading = Promise.all([loadLeague(), loadManagers(), loadPicks(), loadResults(), loadQueue(), loadRole(), loadAccess(), dxLoad()]).then(() => {
+      lastSync = Date.now();
+      syncFailed = false;
       S.live = true;
       window.FF6_READY = true;
       if ($("status").textContent.startsWith("Can't reach")) say2("");
-    }).catch(() => say2("Can't reach the league right now. Retrying\u2026")).finally(() => {
+    }).catch(() => {
+      syncFailed = true;
+      say2("Can't reach the league right now. Retrying\u2026");
+    }).finally(() => {
       loading = null;
+      paintSync2();
       queue();
+      if (!modes.busy) readModes();
     });
     return loading;
   }, reloadSoon2 = function(k, fn) {
     clearTimeout(debounced[k]);
     debounced[k] = setTimeout(() => fn().then(queue).catch(() => {
+      syncFailed = true;
+      paintSync2();
     }), 120);
   };
-  var matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, cur = cur2, renderNav = renderNav2, sheet = sheet2, render = render2, rLeague = rLeague2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, invite = invite2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, refresh = refresh2, reloadSoon = reloadSoon2;
+  var clubMark = clubMark2, matchTeams = matchTeams2, playerPoints = playerPoints2, teamsOf = teamsOf2, standings = standings2, slotMgr = slotMgr2, pickBlock = pickBlock2, autoChoice = autoChoice2, pitch = pitch2, modeNotice = modeNotice2, entryList = entryList2, rPublic = rPublic2, signInCard = signInCard2, openBlock = openBlock2, playerPool = playerPool2, rSquad = rSquad2, saveNote = saveNote2, roomRoster = roomRoster2, roomChoices = roomChoices2, rRooms = rRooms2, roomClock = roomClock2, mcNow = mcNow2, mcStatus = mcStatus2, mcCompose = mcCompose2, mcFeed = mcFeed2, mcStaff = mcStaff2, rCentre = rCentre2, mcReset = mcReset2, mcUpdate = mcUpdate2, parseResult = parseResult2, dxScore = dxScore2, dxEvents = dxEvents2, dxReact = dxReact2, dxGroup = dxGroup2, dxWinner = dxWinner2, dxPair = dxPair2, dxBracket = dxBracket2, dxProfile = dxProfile2, dxVote = dxVote2, dxAwards = dxAwards2, dxHonours = dxHonours2, dxHighlights = dxHighlights2, dxMarkers = dxMarkers2, dxMarkerList = dxMarkerList2, dxSave = dxSave2, dxCSV = dxCSV2, dxStories = dxStories2, dxDraw = dxDraw2, dxTop = dxTop2, dxNext = dxNext2, dxPlayersTop = dxPlayersTop2, matchSide = matchSide2, matchPanel = matchPanel2, recentPlay = recentPlay2, dxToday = dxToday2, dxBug = dxBug2, dxGraphic = dxGraphic2, rOverlay = rOverlay2, rZone = rZone2, dxBroadcast = dxBroadcast2, rMatchday = rMatchday2, dxChange = dxChange2, cur = cur2, renderNav = renderNav2, sheet = sheet2, measureClock = measureClock2, render = render2, rLeague = rLeague2, turnHint = turnHint2, paintSync = paintSync2, queueAdvice = queueAdvice2, rDraft = rDraft2, drawDraftList = drawDraftList2, rTeam = rTeam2, rPlayers = rPlayers2, rSchedule = rSchedule2, embedUrl = embedUrl2, rWatch = rWatch2, prBlock = prBlock2, prStep = prStep2, rPractice = rPractice2, rRules = rRules2, passwordForm = passwordForm2, helperPanel = helperPanel2, helperOwner = helperOwner2, rAdmin = rAdmin2, drawResultForm = drawResultForm2, rClock = rClock2, invite = invite2, say = say2, flashTitle = flashTitle2, askNotify = askNotify2, notifyTurn = notifyTurn2, refresh = refresh2, reloadSoon = reloadSoon2;
   const TEAMS = {
     LM: { name: "La Masia", c: "#7a1f2b" },
     VC: { name: "Viva Cancun", c: "#2e9e4a" },
@@ -717,7 +1709,16 @@ var __spreadValues = (a, b) => {
   let sb = null;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const tdot = (t) => '<span class="dot" style="background:'.concat(TEAMS[t].c, '"></span>');
+  const twin = (half) => half + '<g transform="translate(100 0) scale(-1 1)">' + half + "</g>";
+  const CRESTS = {
+    LM: '<path fill="#211931" stroke="#ffdf95" stroke-width="3" d="M7 10L50 3L93 10V48Q92 80 50 97Q8 80 7 48Z"/>\n <path fill="#921d39" d="M12 15L50 9L88 15V48Q86 76 50 91Q14 76 12 48Z"/>\n <path fill="#431733" d="M50 9L88 15V48Q86 76 50 91Z"/>\n <path fill="#18172b" d="M12 52H88Q83 77 50 91Q17 77 12 52"/>\n '.concat(twin('<path fill="#bb2947" d="M29 56H41V86L29 77ZM15 56H21V69Z"/><path fill="#ffda88" d="M19 26H24V30H28V26H33V35L31 38V48H35V58H18L21 38L19 35Z"/><path fill="#47142c" d="M24 46V40H28V46Z"/>'), '\n <path fill="#ffda88" d="M38 17H44V22H47V17H53V22H56V17H62V28L59 32V46H73V58H56V51A6 6 0 0 0 44 51V58H27V46H41V32L38 28Z"/>\n <path fill="#491735" d="M47 39V32A3 3 0 0 1 53 32V39Z"/>\n <path fill="#ffda88" d="M50 62L56 72L50 83L44 72Z"/>'),
+    VC: '<rect x="2" y="2" width="96" height="96" rx="17" fill="#060607" stroke="#a8a69c" stroke-width="1"/>\n <path fill="#77b6a7" d="M19 24L35 14L40 67L18 64Z"/><path fill="#f5c66e" d="M37 9L64 13L56 64L42 59Z"/><path fill="#eb715b" d="M65 22L78 14L82 65L60 66Z"/>\n <path fill="#070707" d="M26 47L44 28L49 27L31 45ZM40 30V26L49 23L57 25V29L70 44L56 42L56 53L49 56L40 53V50L49 52V24L41 27V30Z"/>\n <path stroke="#f5c66e" stroke-width=".55" d="M49 26L56 28M49 28L56 30M49 30L56 32M49 32L56 34M49 34L56 36M49 36L56 38M49 38L56 40M49 40L56 42M49 42L56 44M49 44L56 46M49 46L56 48M49 48L56 50"/><path stroke="#090909" fill="none" stroke-width=".8" d="M23 46L39 43M25 44L40 41M27 42L41 39M29 40L42 37M31 38L43 35M33 36L44 33M35 34L45 31M37 32L46 29M39 30L48 27M41 27L49 25M56 30L64 42M56 34L66 36M56 37L69 39M56 40L72 42M56 43L74 45"/>\n <path fill="#050506" d="M25 24L26 34H27V24L28 34H29V24L30 35L28 39L29 59Q27 63 25 59L26 39L24 35ZM70 24H72V29L73 30V36L75 58Q75 61 67 59L69 36V30L70 29Z"/>\n <text x="50" y="86" font-family="Arial,sans-serif" font-size="19" font-weight="900" text-anchor="middle" textLength="85" lengthAdjust="spacingAndGlyphs" fill="white">CANCUN</text>\n <path fill="none" stroke="#ffe1a0" stroke-linecap="round" stroke-width="1.1" d="M25 57Q21 82 27 74L44 53M34 68L39 64Q34 73 43 66L45 64Q42 73 50 65Q49 67 55 65C53 63 47 70 52 69L57 65Q53 71 62 66M41 61L42 60"/>',
+    MBE: '<g transform="translate(-25.3 -13) scale(.3)" fill="#f5b832">\n <path fill="#00271b" stroke="#efaf29" stroke-width="7" d="M209 97Q172 105 137 118V195H109L124 314L171 309Q208 345 251 367Q294 345 331 309L377 313L392 195H365V118Q330 104 294 97L300 63L275 78L251 54L229 78L202 63Z"/>\n <path fill="none" stroke="#f5b832" stroke-width="7" d="M212 113L202 63L229 78L251 54L275 78L300 63L291 113M225 98L231 97L251 77L272 97L279 98Q251 95 225 98Z"/>\n <path d="M188 163Q192 141 210 126Q229 128 231 145Q208 149 188 163ZM219 120Q230 113 247 112V144H240Q238 126 219 120ZM256 112Q273 112 284 120Q267 124 263 144H256ZM272 144Q275 129 293 127Q326 154 312 197H307Q319 159 293 137L285 141L296 152Q284 146 272 144ZM186 178Q206 160 231 155Q226 169 207 192Q208 177 214 167Q201 171 192 180L196 196H190Z"/>\n <path d="M218 191C227 176 239 170 240 153H247V191ZM256 191V153H263C265 170 283 181 284 193L281 196L263 179V191ZM272 154Q315 157 296 195C290 178 276 176 272 154Z"/>\n <text x="251" y="230" font-family="Arial,sans-serif" font-weight="bold" font-size="31" letter-spacing="2" text-anchor="middle" textLength="240" lengthAdjust="spacingAndGlyphs">MARC BORER</text>\n <path d="M138 239H181V251H152V261H176V272H152V282H181V293H138ZM193 239H207V281H233V293H193ZM244 239H257V293H244ZM268 239H314V251H298V293H284V251H268ZM324 239H366V251H338V261H361V272H338V282H366V293H324Z"/>\n <path d="M204 302H222L232 316Q216 311 204 302ZM232 302H248V318L241 317ZM255 302H269V318H255ZM283 302H302Q299 316 283 318ZM209 315L233 324L227 332Q215 325 209 315ZM242 325L248 326V339L236 337ZM255 326Q271 327 286 324Q273 335 263 339H255Z"/></g>',
+    KFC: '<path fill="#f5ac2d" stroke="#ffdf89" stroke-width="1.5" d="M50 2L88 14Q83 34 86 64Q87 86 50 98Q13 86 14 64Q17 34 12 14Z"/>\n <path fill="#19191b" d="M31 16L43 27L49 10V22L44 30H49V40H32V31H35L31 25ZM69 16L57 27L51 10V22L56 30H51V40H68V31H65L69 25ZM35 17L41 19L39 22ZM65 17L59 19L61 22Z"/>\n '.concat(twin('<path fill="#19191b" d="M33 36H50V43L46 46L49 51L43 48L40 49L36 46L41 55L44 56L50 53V57L47 58L43 62V67L50 62V65L45 67L42 71L32 61L33 55L30 64L50 84V88L27 65Z"/><path fill="#f5ac2d" d="M37 43L42 42L46 44L41 44.5Z"/>'), '\n <path fill="#19191b" d="M46 41H54L50 45ZM45 56L50 51L55 56L50 55Z"/>'),
+    BN: '<circle cx="50" cy="50" r="49" fill="#2469ff" stroke="#fff" stroke-width="1.5"/>\n <circle cx="50" cy="50" r="46" fill="#eb0034" stroke="#fff" stroke-width="2"/>\n <circle cx="50" cy="50" r="28" fill="white"/>\n <path fill="#2469ff" d="M24 46L31 56V68Q24 60 24 46ZM27 37L31 32V43ZM31 43L39 55V67L31 56ZM32 31L39 26V41ZM39 41L46 52V65L39 55ZM39 67L44 75L39 73ZM39 26L46 24V37ZM46 37L54 49V62L46 52ZM46 65L54 76H46ZM46 24H54V36ZM54 36L62 48V59L54 49ZM54 62L61 73L54 76ZM56 25L62 27V36ZM62 36L69 46V57L62 48ZM62 59L68 68L62 73ZM69 32Q77 40 76 54L69 43ZM69 57L73 62L69 67Z"/>\n <g fill="white" fill-rule="evenodd"><path transform="rotate(-57.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 0H5Q10 0 10 3.5Q10 5.6 8 6Q10.5 6.5 10.5 9Q10.5 13 5 13H0ZM3.5 3V5H5Q7 5 7 4Q7 3 5 3ZM3.5 8V10H5Q7 10 7 9Q7 8 5 8Z"/><path transform="rotate(-34.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 13L4 0H8L12 13H8.4L7.8 10H4.2L3.6 13ZM5 7H7L6 3Z"/><path transform="rotate(-11.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 0H4L6 5L8 0H12L8 8V13H4V8Z"/><path transform="rotate(11.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 0H10V3H3.5V5H9V8H3.5V10H10V13H0Z"/><path transform="rotate(34.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 0H6Q11 0 11 4.5Q11 7 8 8.5L11.5 13H7L4.5 9H3.5V13H0ZM3.5 3V6H5Q7.5 6 7.5 4.5Q7.5 3 5 3Z"/><path transform="rotate(57.5 50 50) translate(45.5 7) scale(.82 1)" d="M0 13V0H3.5L7.5 7V0H11V13H7.5L3.5 6V13Z"/><path transform="rotate(90 50 50) translate(45.5 80) scale(.82 1)" d="M0 13V0H3.5L7.5 7V0H11V13H7.5L3.5 6V13Z"/><path transform="rotate(70 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H10V3H3.5V5H9V8H3.5V10H10V13H0Z"/><path transform="rotate(50 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H4L6 9L8 0H12L8 13H4Z"/><path transform="rotate(30 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H10V3H3.5V5H9V8H3.5V10H10V13H0Z"/><path transform="rotate(10 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H6Q11 0 11 4.5Q11 7 8 8.5L11.5 13H7L4.5 9H3.5V13H0ZM3.5 3V6H5Q7.5 6 7.5 4.5Q7.5 3 5 3Z"/><path transform="rotate(-10 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H3.5V10H10V13H0Z"/><path transform="rotate(-30 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H3.5V8Q3.5 10 5.5 10Q7.5 10 7.5 8V0H11V8Q11 13 5.5 13Q0 13 0 8Z"/><path transform="rotate(-50 50 50) translate(45.5 80) scale(.82 1)" d="M0 9H3.6C4 11 8 10.6 7 9C6 8 0 8 0 4C0 -1.5 10 -1.5 10.5 4H7C6.5 2 3 2.6 3.6 4C4 5 11 5 11 9C11 14.5 0 15 0 9Z"/><path transform="rotate(-70 50 50) translate(45.5 80) scale(.82 1)" d="M0 0H10V3H3.5V5H9V8H3.5V10H10V13H0Z"/><path transform="rotate(-90 50 50) translate(45.5 80) scale(.82 1)" d="M0 13V0H3.5L7.5 7V0H11V13H7.5L3.5 6V13Z"/></g>',
+    CB: '<path stroke="white" stroke-width="1.5" fill="#050507" d="M50 1Q37 18 17 13L14 25H2L7 53H15Q18 81 50 99Q82 81 85 53H93L98 25H86L83 13Q63 18 50 1Z"/>\n <path fill="none" stroke="#ae0912" stroke-width="1.6" d="M50 7Q36 20 20 17L17 29H7L10 49H18Q21 78 50 93Q79 78 82 49H90L93 29H83L80 17Q64 20 50 7Z"/>\n <g fill="#748887">'.concat([25, 36, 50, 64, 75].map((x, i) => '<path transform="translate('.concat(x, " ").concat([26, 23, 19, 23, 26][i], ") scale(").concat(i === 2 ? 1.2 : 0.55, ')" d="M0 -6L1.4 -2H6L2.4 1L4 6L0 3L-4 6L-2.4 1L-6 -2H-1.4Z"/>')).join(""), '\n <path d="M21 57H79V59H21ZM23 59H25V65H23ZM36 59H38V65H36ZM49 59H51V65H49ZM62 59H64V65H62ZM75 59H77V65H75Z"/></g>\n <g fill="#fff" font-family="Times New Roman,serif" font-weight="bold" text-anchor="middle" lengthAdjust="spacingAndGlyphs"><text x="50" y="44" font-size="19" textLength="74" lengthAdjust="spacingAndGlyphs">COYOTES</text><text x="50" y="55" font-size="14" textLength="52" lengthAdjust="spacingAndGlyphs">B TEAM</text></g>\n ').concat(twin('<path fill="#1235b5" d="M24 66L42 67L37 69L26 68ZM28 70L36 71L33 73H31Z"/>'), '\n <path fill="white" stroke="#040407" d="M33 76Q41 60 61 69L68 77L50 89Z"/><path fill="#040407" d="M33 74L41 68L46 67L44 72L38 77V81L33 78ZM59 68L62 75L56 80L53 74L56 70ZM47 87L54 82L60 84L50 90Z"/><path stroke="#040407" stroke-width="1.2" fill="none" d="M43 72L54 74L55 84M44 69L50 66"/>')
+  };
+  const tdot = (t) => clubMark2(t, "miniCrest");
   const pname = (id) => PLAYERS[id] ? esc(PLAYERS[id].name) : "?";
   const locked = () => {
     var _a;
@@ -905,8 +1906,433 @@ var __spreadValues = (a, b) => {
     setTimeout(paint);
     return { chime };
   })();
-  const VIEWS = [["league", "League"], ["draft", "Draft"], ["team", "My team"], ["players", "Players"], ["schedule", "Schedule"], ["watch", "Watch"], ["practice", "Practice"], ["rules", "Rules"], ["admin", "Commissioner"]];
+  const freshModes = () => ({ page: 0, board: null, rooms: [], room: null, edit: null, filter: "", club: "", query: "", message: "", error: "", busy: false, ready: false, seq: 0 });
+  let modes = freshModes();
+  const modeView = () => ["matchday", "zone", "centre", "public", "squad", "rooms"].includes(cur2());
+  const isClosed = () => {
+    var _a, _b;
+    return (_b = (_a = modes.board) == null ? void 0 : _a.closed) != null ? _b : locked();
+  };
+  async function readModes() {
+    if (!sb || !modeView()) return;
+    const state = modes, seq = ++state.seq, view = cur2();
+    const room = state.room;
+    try {
+      const res = view !== "rooms" ? await sb.rpc("open_board", { page_no: ["centre", "zone", "matchday"].includes(view) ? 0 : state.page }) : !S.me ? { data: [] } : room ? await sb.rpc("friend_draft", { action: "read", invite: room.code }) : await sb.rpc("room_list");
+      if (state !== modes || seq !== state.seq || view !== cur2()) return;
+      if (res.error) throw res.error;
+      state.error = "";
+      if (view !== "rooms") {
+        if (["centre", "zone", "matchday"].includes(view)) {
+          state.page = 0;
+        }
+        state.board = res.data;
+        if (!state.edit || res.data.closed) {
+          const mine = res.data.mine;
+          state.edit = { team: (mine == null ? void 0 : mine.team) || "", ids: [...(mine == null ? void 0 : mine.roster) || []], cap: (mine == null ? void 0 : mine.captain) || "" };
+        }
+      } else if (room) state.room = res.data;
+      else state.rooms = res.data || [];
+    } catch (e) {
+      if (state === modes && seq === state.seq) state.error = "Could not refresh this league. Check your connection and retry.";
+    }
+    if (state === modes && seq === state.seq) {
+      state.ready = true;
+      queue();
+    }
+  }
+  async function modeWrite(fn, args) {
+    const state = modes;
+    if (!S.me || state.busy) return;
+    state.busy = true;
+    state.seq++;
+    state.message = "";
+    try {
+      const res = await sb.rpc(fn, args);
+      if (state !== modes) return;
+      if (res.error) throw res.error;
+      if (fn === "save_open_squad") {
+        state.message = "Squad saved. You can edit it until kickoff.";
+        state.board.mine = { team: args.team_name, roster: args.ids, captain: args.skipper, mine: true };
+      } else {
+        state.room = res.data;
+        state.query = "";
+        state.message = args.action === "create" ? "Room created. Share the code with your friends." : "";
+      }
+      state.error = "";
+    } catch (e) {
+      state.message = e.message || "Could not save. Please retry.";
+    } finally {
+      state.busy = false;
+      if (state === modes) {
+        render2();
+        readModes();
+      }
+    }
+  }
+  const modeAccount = () => '<p class="small mute">Signed in as '.concat(esc(S.email), ' <button class="sm" id="signout">Sign out</button></p>');
+  setInterval(roomClock2, 1e3);
+  setInterval(() => {
+    if (!document.hidden && cur2() === "rooms" && modes.room && !modes.busy) readModes();
+  }, 5e3);
+  document.addEventListener("submit", (e) => {
+    var _a, _b;
+    const f = e.target;
+    if (!["createRoom", "joinRoom"].includes(f.id)) return;
+    e.preventDefault();
+    modeWrite("friend_draft", { action: f.id === "joinRoom" ? "join" : "create", team: f.elements.teamInput.value, room_name: ((_a = f.elements.titleInput) == null ? void 0 : _a.value) || "", invite: ((_b = f.elements.inviteInput) == null ? void 0 : _b.value) || "" });
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b || !modeView() || modes.busy) return;
+    const { mode, openpick, opencap, enter, roompick, roomcap } = b.dataset, d = modes.edit, r = modes.room;
+    if (mode === "retry") {
+      readModes();
+      return;
+    }
+    if (mode === "pool") {
+      $("v-squad").querySelector(".poolHeader").scrollIntoView();
+      return;
+    }
+    if (mode === "review") {
+      $("v-squad").scrollIntoView();
+      return;
+    }
+    if (mode === "prev" || mode === "next") {
+      modes.page += mode === "prev" ? -1 : 1;
+      readModes();
+      return;
+    }
+    if (openpick || opencap) {
+      if (!d || isClosed()) return;
+      if (opencap) d.cap = opencap;
+      else if (d.ids.includes(openpick)) {
+        d.ids = d.ids.filter((x) => x !== openpick);
+        if (d.cap === openpick) d.cap = "";
+      } else if (!openBlock2(d.ids, openpick)) d.ids.push(openpick);
+      modes.message = "";
+      render2();
+      return;
+    }
+    if (mode === "save") {
+      b.disabled = true;
+      await modeWrite("save_open_squad", { team_name: d.team.trim(), ids: d.ids, skipper: d.cap });
+      $("v-squad").scrollIntoView();
+      return;
+    }
+    if (mode === "back") {
+      modes.room = null;
+      modes.message = "";
+      render2();
+      readModes();
+      return;
+    }
+    if (mode === "copy") {
+      try {
+        await navigator.clipboard.writeText(r.code);
+        b.textContent = "Copied";
+      } catch (e2) {
+        b.textContent = "Select the code to copy";
+      }
+      return;
+    }
+    if (enter || roompick || roomcap || mode === "start") {
+      if (mode === "start" && !confirm("Start the draft now? New managers cannot join once it starts.")) return;
+      modeWrite("friend_draft", { action: enter ? "read" : roompick ? "pick" : roomcap ? "captain" : "start", invite: enter || r.code, pid: roompick || roomcap || "" });
+    }
+  });
+  const MC = { mid: "", club: "", kind: "g", draft: null, busy: false, warning: "", note: "", air: false, home: "", away: "", winner: "", review: false };
+  const mcKinds = { g: "Goal", y: "Yellow", r: "Red", own: "Own goal" };
+  const mcActive = () => MATCHES.filter((m) => {
+    var _a;
+    return ((_a = S.stats[m.id]) == null ? void 0 : _a.live) && !S.stats[m.id].done;
+  });
+  const mcTime = (s) => fmt(Math.max(0, Math.floor(s)));
+  setInterval(() => {
+    if (cur2() === "centre") {
+      mcNow2();
+      mcStatus2();
+    }
+  }, 1e3);
+  const mcOpts = (map, val) => Object.keys(map).map((k) => '<option value="'.concat(esc(k), '"').concat(val === k ? " selected" : "", ">").concat(esc(map[k]), "</option>")).join("");
+  const mcRoster = (t) => PIDS.filter((id) => PLAYERS[id].team === t);
+  const mcButton = (op, label, cls = "") => '<button class="'.concat(cls, '" data-mc="').concat(op, '" ').concat(MC.busy ? "disabled" : "", ">").concat(label, "</button>");
+  async function mcWrite(op, payload = {}, expected = ((_b) => (_b = ((_a) => (_a = S.stats[MC.mid]) == null ? void 0 : _a.live)()) == null ? void 0 : _b.rev)() || 0) {
+    var _a2, _b2;
+    if (!canScore() || MC.busy || MC.air || !sb) return;
+    const mid = MC.mid;
+    MC.busy = true;
+    MC.warning = "";
+    MC.note = "";
+    mcUpdate2();
+    try {
+      const { data, error } = await sb.rpc("match_action", { mid, expected, op, payload });
+      if (error) throw error;
+      const st = parseResult2(Array.isArray(data) ? data[0] : data);
+      if (!(((_b2 = (_a2 = S.stats[mid]) == null ? void 0 : _a2.live) == null ? void 0 : _b2.rev) > st.live.rev)) S.stats[mid] = st;
+      dxReact2();
+      dxLoad();
+      if (MC.mid === mid) {
+        MC.draft = null;
+        MC.review = false;
+        MC.winner = "";
+        MC.kind = "g";
+        MC.note = { start: "Kickoff recorded", add: "Event saved", edit: "Correction saved", remove: "Event removed", final: "Final score confirmed", reopen: "Match reopened \xB7 Clock paused" }[op] || "Clock updated";
+      }
+      readModes();
+    } catch (e) {
+      MC.warning = (e.message || "Save unconfirmed.") + " Check the feed before retrying.";
+      await refresh2();
+    } finally {
+      MC.busy = false;
+      mcUpdate2(true);
+    }
+  }
+  $("v-centre").addEventListener("change", (e) => {
+    const id = e.target.id, v = e.target.value, d = MC.draft;
+    if (MC.busy) return;
+    if (id === "mcMatch") {
+      mcReset2();
+      MC.mid = v;
+    }
+    if (id === "mcHome") MC.home = v;
+    if (id === "mcAway") MC.away = v;
+    if (id === "mcWinner") MC.winner = v;
+    if (id === "mcKind") {
+      d.kind = v;
+      d.assist = "";
+      if (!d.player) d.player = mcRoster(d.club)[0];
+    }
+    if (id === "mcPlayer") {
+      d.player = v;
+      if (d.assist === v) d.assist = "";
+    }
+    if (id === "mcAssist") d.assist = v;
+    mcUpdate2();
+  });
+  $("v-centre").addEventListener("click", (e) => {
+    var _a;
+    const b = e.target.closest("button");
+    if (!b || MC.busy) return;
+    const { mc: op, mcclub, mcplayer, mckind, mcedit } = b.dataset;
+    const st = S.stats[MC.mid], live = st == null ? void 0 : st.live;
+    if (op === "air") {
+      mcReset2();
+      MC.air = !MC.air;
+      document.body.classList.toggle("onAir", MC.air);
+      mcUpdate2(true);
+      return;
+    }
+    if (op === "sync") {
+      refresh2();
+      return;
+    }
+    if (!canScore() || MC.air) return;
+    MC.warning = "";
+    MC.note = "";
+    if (mcclub) MC.club = mcclub;
+    if (mckind) MC.kind = mckind;
+    if (op === "cancel") {
+      MC.draft = null;
+      MC.review = false;
+    }
+    if (op === "start") {
+      if (!MC.mid) return;
+      if (!confirm("Start this match and publish its live score?")) return;
+      const pair = dxPair2(MC.mid);
+      return mcWrite("start", { home: MC.home || pair[0], away: MC.away || pair[1] });
+    }
+    if (!live) return;
+    if (mcplayer || op === "own") {
+      MC.draft = { rev: live.rev, kind: op === "own" ? "own" : MC.kind, club: MC.club, player: mcplayer || "", assist: "" };
+      mcUpdate2(true);
+      return;
+    }
+    if (mcedit != null) {
+      MC.draft = __spreadProps(__spreadValues({}, live.log[+mcedit]), { index: +mcedit, rev: live.rev });
+      mcUpdate2(true);
+      return;
+    }
+    if (op === "post") {
+      const d = MC.draft;
+      return mcWrite(d.index == null ? "add" : "edit", { kind: d.kind, club: d.club, player: d.player, assist: d.assist, index: d.index }, d.rev);
+    }
+    if (op === "undo" || op === "remove") {
+      const index = op === "undo" ? live.log.length - 1 : MC.draft.index;
+      const ev = live.log[index];
+      if (ev && confirm("Remove " + mcKinds[ev.kind] + " \xB7 " + (((_a = PLAYERS[ev.player]) == null ? void 0 : _a.name) || TEAMS[ev.club].name) + " at " + mcTime(ev.seconds) + "?"))
+        return mcWrite("remove", { index }, op === "undo" ? live.rev : MC.draft.rev);
+      return;
+    }
+    if (op === "review") {
+      MC.review = live.rev;
+      mcUpdate2(true);
+      return;
+    }
+    if (op === "final") {
+      if (MC.review !== live.rev) {
+        MC.review = false;
+        MC.warning = "Score changed. Review the feed again.";
+        mcUpdate2();
+        return;
+      }
+      return mcWrite("final", { winner: MC.winner }, MC.review);
+    }
+    if (op === "second" && !confirm("Start the second half at 20:00?")) return;
+    if (op === "reopen" && !confirm("Reopen the result? Team bonuses will be withdrawn until you confirm again.")) return;
+    if (["pause", "resume", "second", "reopen"].includes(op)) return mcWrite(op);
+    mcUpdate2();
+  });
+  const DX = { tab: "Today", info: {}, pid: "lm02", game: "", profileClub: "", story: "Lineup", award: 0, ballot: "", pending: false, msg: "", ties: null, slide: 0, paused: false, changed: 0, flash: null, seen: null, offsets: {}, seq: 0 };
+  const dxTabs = ["Today", "Players", "Fan vote", "Bracket", "Awards", "Highlights", "Stories", "Broadcast"];
+  const dxBtn = (op, label, cls = "") => '<button class="'.concat(cls, '" data-dx="').concat(esc(op), '">').concat(esc(label), "</button>");
+  const dxLine = (left2, right) => '<div class="dxLine"><span>'.concat(left2, "</span><strong>").concat(right, "</strong></div>");
+  const dxMovement = (n) => n ? '<span class="dxMove '.concat(n > 0 ? "dxRise" : "dxFall", '" aria-label="').concat(n > 0 ? "Up" : "Down", " ").concat(Math.abs(n), ' places">').concat(n > 0 ? "\u25B2" : "\u25BC", " ").concat(Math.abs(n), "</span>") : "";
+  const dxClock = (l) => l ? mcTime(l.elapsed + (l.since ? Math.max(0, (Date.now() - Date.parse(l.since)) / 1e3) : 0)) : "";
+  const dxMatch = () => MATCHES.find((m) => m.id === DX.game) || mcActive()[0] || MATCHES.slice().reverse().find((m) => {
+    var _a;
+    return (_a = S.stats[m.id]) == null ? void 0 : _a.done;
+  }) || MATCHES[0];
+  const dxLabel = (m) => {
+    const s = S.stats[m.id];
+    return m.label + " \xB7 " + ((s == null ? void 0 : s.h) || m.h || m.ph) + " v " + ((s == null ? void 0 : s.a) || m.a || m.pa) + ((s == null ? void 0 : s.done) ? " \xB7 FT" : (s == null ? void 0 : s.live) ? " \xB7 Live" : "");
+  };
+  const dxSelect = () => '<label>Match<select id="dxMatch">'.concat(mcOpts(Object.fromEntries(MATCHES.map((m) => [m.id, dxLabel(m)])), dxMatch().id), "</select></label>");
+  const dxClub = (t) => {
+    var _a;
+    return ((_a = TEAMS[t]) == null ? void 0 : _a.name) || "TBD";
+  };
+  async function dxLoad() {
+    if (!sb) return;
+    const n = ++DX.seq;
+    try {
+      const { data, error } = await sb.rpc("matchday_info");
+      if (n !== DX.seq) return;
+      if (error || !data) throw Error();
+      DX.info = data;
+      DX.failed = false;
+    } catch (e) {
+      if (n === DX.seq) DX.failed = true;
+    }
+  }
+  const dxFinal = () => MATCHES.every((m) => {
+    var _a;
+    return (_a = S.stats[m.id]) == null ? void 0 : _a.done;
+  });
+  const dxSlides = ["Live score", "Public standings", "Coming up", "Player leaders", "Latest plays"];
+  $("v-matchday").addEventListener("change", dxChange2);
+  $("v-matchday").addEventListener("input", (e) => {
+    if (e.target.id === "dxOffset") dxChange2(e);
+  });
+  document.addEventListener("click", async (e) => {
+    var _a;
+    const el = e.target.closest("[data-dx]");
+    if (!el) return;
+    const op = el.dataset.dx;
+    if (op === "rotate" || op === "next") {
+      if (op === "rotate") DX.paused = !DX.paused;
+      else DX.slide = (DX.slide + 1) % dxSlides.length;
+      DX.changed = Date.now();
+      rZone2();
+      return;
+    }
+    if (op === "demo") {
+      DX.flash = { goal: dxEvents2().filter((e2) => e2.kind === "g").pop() || { player: "lm02", kind: "g", seconds: 300 }, until: Date.now() + 8500 };
+      $("dxFlashDemo").innerHTML = dxGraphic2();
+      return;
+    }
+    if (op === "copy") {
+      try {
+        await navigator.clipboard.writeText($("dxURL").value);
+        el.textContent = "Copied";
+      } catch (e2) {
+        $("dxURL").select();
+      }
+      return;
+    }
+    if (op === "csv") {
+      dxCSV2();
+      return;
+    }
+    if (op === "png") {
+      dxSave2($("dxCanvas").toDataURL("image/png"), "RSN-" + DX.story + ".png");
+      return;
+    }
+    if (op === "vote" || op === "seeds") {
+      if (DX.pending) return;
+      const game = dxMatch().id, choice = (_a = $("dxBallot")) == null ? void 0 : _a.value;
+      if (op === "vote" && !choice) {
+        DX.msg = "Choose a player first.";
+        rMatchday2();
+        return;
+      }
+      if (op === "seeds" && !confirm("Publish the official tiebreak order?")) return;
+      DX.pending = true;
+      el.disabled = true;
+      try {
+        const r = op === "vote" ? await sb.rpc("fan_vote", { game, choice }) : await sb.rpc("resolve_seeds", { clubs: DX.ties || dxGroup2().rows.map((x) => x.t) });
+        if (r.error) throw r.error;
+        DX.msg = op === "vote" ? "Vote saved." : "Official seeds saved.";
+        DX.ties = null;
+        DX.ballot = "";
+        await dxLoad();
+      } catch (err) {
+        DX.msg = err.message || "Save failed. Check your connection.";
+      } finally {
+        DX.pending = false;
+        if (cur2() === "matchday") rMatchday2();
+      }
+      return;
+    }
+    DX.msg = "";
+    if (op.startsWith("tab-")) {
+      if (op === "tab-Fan vote" && el.closest(".matchPanel")) {
+        DX.game = (mcActive()[0] || dxMatch()).id;
+        DX.ballot = "";
+      }
+      DX.tab = op.slice(4);
+    }
+    if (op.startsWith("award-")) {
+      DX.tab = "Stories";
+      DX.award = +op.slice(6);
+      DX.joint = 0;
+      DX.story = "Award";
+    }
+    if (op.startsWith("player-")) {
+      DX.pid = op.slice(7);
+      DX.profileClub = "";
+      DX.tab = "Players";
+    }
+    if (op === "matchvote") {
+      DX.game = MC.mid;
+      DX.tab = "Fan vote";
+      DX.ballot = "";
+    }
+    if (cur2() !== "matchday") location.hash = "matchday";
+    else {
+      render2();
+      if (matchMedia("(max-width:700px)").matches) window.scrollTo(0, 0);
+    }
+  });
+  setInterval(() => {
+    if (cur2() === "zone" && !DX.paused && Date.now() - DX.changed >= 12e3) {
+      DX.slide = (DX.slide + 1) % dxSlides.length;
+      DX.changed = Date.now();
+      rZone2();
+    }
+    document.querySelectorAll("[data-dxclock]").forEach((el) => {
+      var _a;
+      el.textContent = dxClock((_a = S.stats[el.dataset.dxclock]) == null ? void 0 : _a.live);
+    });
+    if (DX.flash && DX.flash.until < Date.now()) {
+      DX.flash = null;
+      for (const id of ["dxFlash", "dxFlashDemo"]) if ($(id)) $(id).textContent = "";
+    }
+  }, 1e3);
+  const VIEWS = [["public", "Public league"], ["squad", "My squad"], ["rooms", "Private draft"], ["centre", "Live"], ["matchday", "Matchday"], ["zone", "RedZone"], ["overlay", "Overlay"], ["league", "Original league"], ["draft", "Draft"], ["team", "Draft team"], ["players", "Players"], ["schedule", "Schedule"], ["watch", "Watch"], ["practice", "Practice"], ["rules", "Rules"], ["admin", "Admin"]];
   const ICON = {
+    matchday: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5m0 6v5M2 9h3v6H2m20-6h-3v6h3"/></svg>',
+    centre: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7 7Q2 12 7 17M17 7Q22 12 17 17M4 4Q-3 12 4 20M20 4Q27 12 20 20"/></svg>',
     league: '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
     draft: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg>',
     team: '<svg viewBox="0 0 24 24"><path d="M8 3 4 5l-2 5 3 1 1-2v12h12V9l1 2 3-1-2-5-4-2a4 4 0 0 1-8 0z"/></svg>',
@@ -927,6 +2353,15 @@ var __spreadValues = (a, b) => {
       (_a = $("moreBtn")) == null ? void 0 : _a.focus();
     }
   });
+  addEventListener("resize", measureClock2);
+  let lastSync = 0, syncFailed = false;
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-liveid]");
+    if (link) {
+      mcReset2();
+      MC.mid = link.dataset.liveid;
+    }
+  });
   const PR = { on: false, done: false, N: 6, me: 0, picks: [], t: 0 };
   const prMgr = (n) => {
     const N = PR.N, r = Math.floor(n / N), i = n % N;
@@ -934,6 +2369,56 @@ var __spreadValues = (a, b) => {
   };
   const prRoster = (t) => PR.picks.filter((p) => p.t === t).map((p) => p.id);
   const prTaken = () => new Set(PR.picks.map((p) => p.id));
+  let access = {}, accessSeq = 0, accessBusy = false;
+  const canScore = () => S.admin || !!(S.me && Date.parse(access.expires) > Date.now());
+  async function loadAccess() {
+    if (!S.me) return;
+    const seq = ++accessSeq;
+    const { data, error } = await sb.rpc("helper_access", { op: "status" });
+    if (seq === accessSeq && !error && data) access = data;
+  }
+  async function helperAction(op, pin = "") {
+    if (!S.me || !sb || accessBusy) return;
+    if (op === "copy") {
+      const link = location.origin + location.pathname + "#admin";
+      try {
+        await navigator.clipboard.writeText(link);
+        say2("Admin link copied.");
+      } catch (e) {
+        prompt("Copy Admin link", link);
+      }
+      return;
+    }
+    if ((op === "set" || op === "revoke") && !confirm(op === "set" ? "Set this password and end all active helper sessions?" : "Disable helper sign-in and end all helper sessions?")) return;
+    const me = S.me, notice = $("helperNotice");
+    accessBusy = true;
+    accessSeq++;
+    if (notice) notice.textContent = "Checking\u2026";
+    try {
+      const { data, error } = await sb.rpc("helper_access", { op, pin });
+      if (me !== S.me) return;
+      if (error || !data || data.error) throw Error((data == null ? void 0 : data.error) || (error == null ? void 0 : error.message) || "Unable to check access.");
+      accessSeq++;
+      access = data;
+      if ($("helperPassword")) $("helperPassword").value = "";
+      if (op === "redeem") {
+        mcReset2();
+        location.hash = "centre";
+      }
+      if (op === "leave") mcReset2();
+      if (notice) notice.textContent = op === "set" ? "Password updated." : op === "revoke" ? "Helper access disabled." : "";
+      render2();
+    } catch (err) {
+      if (notice) notice.textContent = err.message || "Check your connection and try again.";
+    } finally {
+      accessBusy = false;
+    }
+  }
+  document.addEventListener("click", (e) => {
+    var _a, _b;
+    const b = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "[data-helper]");
+    if (b) helperAction(b.dataset.helper);
+  });
   let FORM = null;
   const tick = setInterval(rClock2, 3e4);
   const SITE_MAIN = "https://rsn-fantasy-six.vercel.app/", SITE_ALT = "https://jacobnimene.github.io/rsn-fantasy-six/";
@@ -969,6 +2454,7 @@ var __spreadValues = (a, b) => {
   let autoBusy = -1, lastTurn = -1;
   const dtick = setInterval(() => {
     var _a, _b, _c, _d;
+    paintSync2();
     if (!drafting()) {
       lastTurn = -1;
       flashTitle2(false);
@@ -1152,11 +2638,19 @@ var __spreadValues = (a, b) => {
   document.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!sb) return;
+    if (e.target.id === "helperForm") {
+      await helperAction(S.admin ? "set" : "redeem", $("helperPassword").value);
+      return;
+    }
     if (e.target.id === "loginF") {
-      const email = $("lem").value.trim();
+      const email = e.target.querySelector("input").value.trim();
       if (!email) return;
       const btn = e.target.querySelector("button");
       btn.disabled = true;
+      try {
+        localStorage.setItem("ff6Return", cur2());
+      } catch (e2) {
+      }
       const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
       btn.disabled = false;
       say2(error ? "Couldn't send the link: " + error.message : "Check your email for the sign-in link. It can take a minute; check spam too.");
@@ -1197,8 +2691,16 @@ var __spreadValues = (a, b) => {
     if (e.target.id === "rh" || e.target.id === "ra") drawResultForm2($("am").value, { h: $("rh").value, a: $("ra").value, hs: $("rhs").value, as: $("ras").value, so: ((_b = $("rso")) == null ? void 0 : _b.value) || null });
   });
   addEventListener("hashchange", () => {
+    if (matchMedia("(max-width:700px)").matches) window.scrollTo(0, 0);
+    if (cur2() === "zone") {
+      DX.changed = Date.now();
+      DX.slide = 0;
+      DX.paused = false;
+    }
     FORM = null;
+    modes.message = "";
     render2();
+    readModes();
   });
   let rq = 0;
   const queue = () => {
@@ -1206,12 +2708,24 @@ var __spreadValues = (a, b) => {
     rq = requestAnimationFrame(() => {
       rq = 0;
       const a = document.activeElement;
+      if (cur2() === "matchday" && (a == null ? void 0 : a.matches("#v-matchday input,#v-matchday select"))) {
+        rClock2();
+        return;
+      }
+      if (cur2() === "centre" && (a == null ? void 0 : a.matches("#v-centre select"))) {
+        rClock2();
+        return;
+      }
+      if (cur2() === "rooms" && !modes.room && Array.from($("v-rooms").querySelectorAll(".roomForm input")).some((el) => el.value) || cur2() === "squad" && !isClosed() && (a == null ? void 0 : a.matches("#openName,#openFilter,#openClub"))) {
+        rClock2();
+        return;
+      }
       if (a && a.matches("#tnm,#ren,#lem,#nm,#myn,#aStream")) {
         rClock2();
         renderNav2();
         return;
       }
-      if (a && (a.id === "dq" || a.id === "pq")) {
+      if (a && (a.id === "dq" || a.id === "pq" || a.id === "roomSearch")) {
         const id = a.id, p = a.value;
         render2();
         const n = $(id);
@@ -1261,7 +2775,8 @@ var __spreadValues = (a, b) => {
       S.myQueue = [];
       return;
     }
-    const { data } = await sb.from("queues").select("players").eq("user_id", S.me).maybeSingle();
+    const { data, error } = await sb.from("queues").select("players").eq("user_id", S.me).maybeSingle();
+    if (error) throw error;
     S.myQueue = ((data == null ? void 0 : data.players) || []).filter((id) => PLAYERS[id]);
     if (S.managers[S.me]) S.managers[S.me].queue = S.myQueue;
   }
@@ -1271,11 +2786,16 @@ var __spreadValues = (a, b) => {
     S.picks = (data || []).filter((p) => PLAYERS[p.player]).map((p) => ({ n: p.n, mgr: p.manager, player: p.player, auto: p.auto, at: ts(p.at), _id: p.n }));
   }
   async function loadResults() {
+    var _a, _b;
     const { data, error } = await sb.from("results").select("*");
     if (error) throw error;
     const o = {};
-    (data || []).forEach((r) => o[r.match_id] = { h: r.home, a: r.away, hs: r.home_score, as: r.away_score, so: r.shootout, ev: r.events || {}, done: r.done });
+    (data || []).forEach((r) => o[r.match_id] = parseResult2(r));
+    for (const [id, st] of Object.entries(S.stats)) {
+      if (st.live && st.live.rev > (((_b = (_a = o[id]) == null ? void 0 : _a.live) == null ? void 0 : _b.rev) || 0)) o[id] = st;
+    }
     S.stats = o;
+    dxReact2();
   }
   let loading = null;
   const debounced = {};
@@ -1283,7 +2803,21 @@ var __spreadValues = (a, b) => {
   async function setSession(s) {
     var _a, _b, _c;
     const id = ((_a = s == null ? void 0 : s.user) == null ? void 0 : _a.id) || null, changed = id !== S.me;
-    if (changed) S.role = null;
+    if (changed) {
+      access = {};
+      accessSeq++;
+      $("v-admin").innerHTML = "";
+      delete $("v-admin").dataset.access;
+      DX.seq++;
+      DX.info = {};
+      DX.ballot = "";
+      DX.msg = "";
+      $("dxToast").textContent = "";
+      mcReset2();
+      S.role = null;
+      modes = freshModes();
+      ["public", "squad", "rooms"].forEach((k) => $("v-" + k).innerHTML = "");
+    }
     S.me = id;
     S.email = ((_b = s == null ? void 0 : s.user) == null ? void 0 : _b.email) || "";
     S.canWrite = !!id;
@@ -1309,18 +2843,33 @@ var __spreadValues = (a, b) => {
     sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } });
     const { data: { session } } = await sb.auth.getSession();
     if (cb) {
-      history.replaceState(null, "", location.pathname + "#team");
+      let target = "squad";
+      try {
+        const tab = localStorage.getItem("ff6Return");
+        if (["team", "rooms", "squad", "centre", "matchday", "admin"].includes(tab)) target = tab;
+        localStorage.removeItem("ff6Return");
+      } catch (e) {
+      }
+      history.replaceState(null, "", location.pathname + "#" + target);
       if (hp.get("error_description") && !session) say2("That sign-in link didn't work (" + hp.get("error_description") + "). Request a new one below.");
       else if (session) say2("You're signed in.");
     }
     await setSession(session);
+    if (!session) refresh2();
     sb.auth.onAuthStateChange((_e, s) => {
       setSession(s);
     });
-    sb.channel("fantasy-six").on("postgres_changes", { event: "*", schema: "public", table: "league" }, () => reloadSoon2("l", loadLeague)).on("postgres_changes", { event: "*", schema: "public", table: "managers" }, () => reloadSoon2("m", loadManagers)).on("postgres_changes", { event: "*", schema: "public", table: "picks" }, () => reloadSoon2("p", loadPicks)).on("postgres_changes", { event: "*", schema: "public", table: "results" }, () => reloadSoon2("r", loadResults)).subscribe((st) => {
+    sb.channel("fantasy-six").on("postgres_changes", { event: "*", schema: "public", table: "league" }, () => reloadSoon2("l", loadLeague)).on("postgres_changes", { event: "*", schema: "public", table: "managers" }, () => reloadSoon2("m", loadManagers)).on("postgres_changes", { event: "*", schema: "public", table: "picks" }, () => reloadSoon2("p", loadPicks)).on("postgres_changes", { event: "*", schema: "public", table: "results" }, () => reloadSoon2("r", async () => {
+      await Promise.all([loadResults(), dxLoad()]);
+      await readModes();
+    })).subscribe((st) => {
       const was = rtOk;
       rtOk = st === "SUBSCRIBED";
       if (rtOk && !was) refresh2();
+    });
+    addEventListener("offline", () => {
+      syncFailed = true;
+      paintSync2();
     });
     addEventListener("online", () => refresh2());
     document.addEventListener("visibilitychange", () => {
