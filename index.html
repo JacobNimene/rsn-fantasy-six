@@ -680,9 +680,15 @@ var __spreadValues = (a, b) => {
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 {
   let addPlayers2 = function(rows) {
-    for (const p of rows || []) if (p && !PLAYERS[p.id] && TEAMS[p.team]) {
+    if (!rows || !rows.length) return;
+    for (const p of rows) if (p && !PLAYERS[p.id] && TEAMS[p.team]) {
       PLAYERS[p.id] = { id: p.id, name: p.name, team: p.team };
       PIDS.push(p.id);
+    }
+    const live = new Set(rows.map((p) => p && p.id));
+    for (let i = PIDS.length - 1; i >= 0; i--) if (!live.has(PIDS[i])) {
+      delete PLAYERS[PIDS[i]];
+      PIDS.splice(i, 1);
     }
   }, clubMark2 = function(t, cls = "clubShield") {
     return CRESTS[t] ? '<svg xmlns="http://www.w3.org/2000/svg" class="'.concat(cls, '" viewBox="0 0 100 100" aria-hidden="true">').concat(CRESTS[t], "</svg>") : "";
@@ -1691,9 +1697,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     CB: ["Ryan Spaans", "Jacob Nimene", "Kaleb Clarke", "Luke Green", "Ethan Trask", "Isaac Charbonneau", "Zach Zoellner-Krauss", "Trystan Charbonneau", "Keagan Mcdougall", "Noah Tessier", "Jacob Ball"]
   };
   const PLAYERS = {};
+  const REMOVED = /* @__PURE__ */ new Set(["vc13"]);
   for (const t in ROSTER) ROSTER[t].forEach((n, i) => {
     const id = t.toLowerCase() + String(i + 1).padStart(2, "0");
-    PLAYERS[id] = { id, name: n, team: t };
+    if (!REMOVED.has(id)) PLAYERS[id] = { id, name: n, team: t };
   });
   const PIDS = Object.keys(PLAYERS);
   const MATCHES = [
